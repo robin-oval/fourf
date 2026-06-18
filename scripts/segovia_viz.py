@@ -86,11 +86,13 @@ width_min, width_max = 0.001, 0.07
 widths = remap_values(forces, width_min, width_max, original_min=0.0, original_max=max(forces_final))
 edgewidth = {edge: width for edge, width in zip(edges, widths)}
 
-viewer = Viewer(width=1600, height=900, show_grid=False)
+# viz
+viewer = Viewer(width=900, height=900, show_grid=False)
 
 viewer.add(network,
            edgecolor=edgecolor,
            edgewidth=edgewidth,
+           show_reactions=False,
            show_loads=False,
            loadscale=1.0)
 
@@ -103,5 +105,6 @@ viewer.add(mesh,
            show_points=False,
            show_lines=False,
            opacity=0.4)
+
 
 viewer.show()
