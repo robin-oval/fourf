@@ -98,7 +98,7 @@ tol = 1e-6  # optimization tolerance
 
 # controls
 view = True
-export = True
+export = False
 
 # ==========================================================================
 # Import datastructures
