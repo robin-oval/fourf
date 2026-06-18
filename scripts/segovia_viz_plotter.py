@@ -41,6 +41,14 @@ max_step_sequential_short = 3
 min_step = -1
 max_step = 5
 
+save_figure = False
+plot_lines = False
+plot_shadow = False
+plot_spine_projection = True
+
+plot_mesh = True
+vertexsize = 4
+
 FILE_IN = os.path.abspath(os.path.join(DATA, "tripod_network_dual_spine_3d.json"))
 network_spine = Network.from_json(FILE_IN)
 
@@ -234,7 +242,6 @@ for edge in profile_edges:
 
 # edge widths
 edgewidth = {}
-
 target_step = 3
 for u, v in mesh.edges():
     width = 0.001
@@ -260,41 +267,44 @@ viewer = Viewer(width=1600, height=900, show_grid=False)
 projection = viewer.view.camera.viewworld()
 T = Transformation(projection.tolist())
 
-# plotter.add(mesh_transformed(mesh_2d, T),
-#             show_vertices=False,
-#             show_edges=False,
-#             facecolor={fkey: Color.grey().lightened(70) for fkey in mesh_2d.faces()})
+if plot_shadow:
+    plotter.add(mesh_transformed(mesh_2d, T),
+                show_vertices=False,
+                show_edges=False,
+                facecolor={fkey: Color.grey().lightened(70) for fkey in mesh_2d.faces()})
 
-plotter.add(mesh_transformed(mesh_spine_2d, T),
-            show_vertices=False,
-            edgewidth=0.2,
-            show_faces=False,
-            edgecolor={edge: Color.grey() for edge in network_spine_2d.edges()}
-            )
-
-# artist = plotter.add(mesh_transformed(mesh, T),
-#                      show_vertices=True,
-#                      vertexsize=5,
-#                      vertexcolor={vkey: Color.white() for vkey in mesh.vertices()},
-#                      show_edges=False,
-#                      edgewidth=edgewidth,
-#                      edgecolor=edgecolor,
-#                      show_faces=False,
-#                      facecolor=facecolor,
-#                      )
-
-gkey_key = {geometric_key_xy(mesh.vertex_coordinates(vkey)): vkey for vkey in mesh.vertices()}
-for vkey in mesh_2d.vertices_on_boundary():
-    pb = mesh_2d.vertex_coordinates(vkey)
-    pa = mesh.vertex_coordinates(gkey_key[geometric_key_xy(pb)])
-    line = Line(pa, pb)
-    plotter.add(line.transformed(T),
-                linewidth=0.1,
-                draw_as_segment=True,
-                zorder=10000,
+if plot_spine_projection:
+    plotter.add(mesh_transformed(mesh_spine_2d, T),
+                show_vertices=False,
+                edgewidth=0.2,
+                show_faces=False,
+                edgecolor={edge: Color.grey() for edge in network_spine_2d.edges()}
                 )
+
+if plot_mesh:
+    artist = plotter.add(mesh_transformed(mesh, T),
+                        show_vertices=True,
+                        vertexsize=vertexsize,
+                        vertexcolor={vkey: Color.white() for vkey in mesh.vertices()},
+                        show_edges=True,
+                        edgewidth=edgewidth,
+                        edgecolor=edgecolor,
+                        show_faces=False,
+                        facecolor=facecolor)
+
+if plot_lines:
+    gkey_key = {geometric_key_xy(mesh.vertex_coordinates(vkey)): vkey for vkey in mesh.vertices()}
+    for vkey in mesh_2d.vertices_on_boundary():
+        pb = mesh_2d.vertex_coordinates(vkey)
+        pa = mesh.vertex_coordinates(gkey_key[geometric_key_xy(pb)])
+        line = Line(pa, pb)
+        plotter.add(line.transformed(T),
+                    linewidth=0.1,
+                    draw_as_segment=True,
+                    zorder=10000)
 
 # artist.draw_edgelabels(edgelabels)
 plotter.zoom_extents(padding=-0.2)
-plotter.save("innixar_goals_lines_3d.pdf")
+if save_figure:
+    plotter.save("innixar_goals_lines_3d.pdf")
 plotter.show()
