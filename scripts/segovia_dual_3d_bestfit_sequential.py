@@ -4,46 +4,39 @@ from math import fabs
 
 # scientific computing
 import numpy as np
-from scipy.spatial.distance import directed_hausdorff
 
 # compas
 from compas.colors import Color
 from compas.geometry import Line
 from compas.geometry import add_vectors
-from compas.geometry import scale_vector
-from compas.geometry import normalize_vector
 from compas.geometry import dot_vectors
+from compas.geometry import normalize_vector
+from compas.geometry import scale_vector
 from compas.utilities import pairwise
+from compas_quad.coloring import quad_mesh_polyedge_2_coloring
 
 # quadness
 from compas_quad.datastructures import QuadMesh
-from compas_quad.coloring import quad_mesh_polyedge_2_coloring
-
-# construction stability
-from fourf import DATA
-from fourf.support import polyedge_types
-from fourf.sequence import quadmesh_polyedge_assembly_sequence
 
 # jax fdm
 from jax_fdm.datastructures import FDNetwork
-
 from jax_fdm.equilibrium import constrained_fdm
-
+from jax_fdm.goals import EdgeLengthGoal
+from jax_fdm.goals import NodePointGoal
+from jax_fdm.losses import L2Regularizer
+from jax_fdm.losses import Loss
+from jax_fdm.losses import SquaredError
 from jax_fdm.optimization import LBFGSB
-
 from jax_fdm.parameters import EdgeForceDensityParameter
 from jax_fdm.parameters import NodeSupportXParameter
 from jax_fdm.parameters import NodeSupportYParameter
-
-from jax_fdm.goals import NodePointGoal
-from jax_fdm.goals import EdgeLengthGoal
-
-from jax_fdm.losses import SquaredError
-from jax_fdm.losses import L2Regularizer
-from jax_fdm.losses import Loss
-
 from jax_fdm.visualization import Viewer
+from scipy.spatial.distance import directed_hausdorff
 
+# construction stability
+from fourf import DATA
+from fourf.sequence import quadmesh_polyedge_assembly_sequence
+from fourf.support import polyedge_types
 
 # ==========================================================================
 # Parameters

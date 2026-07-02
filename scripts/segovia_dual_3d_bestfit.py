@@ -1,42 +1,21 @@
 # the essentials
 import os
-import numpy as np
-from scipy.spatial.distance import directed_hausdorff
 
-from itertools import combinations
+import numpy as np
 
 # compas
-from compas.colors import Color
-from compas.geometry import Line
-from compas.colors import Color, ColorMap
 from compas.datastructures import Mesh
-from compas.geometry import Line, Polyline, distance_point_point, length_vector, length_vector_xy, sum_vectors, cross_vectors, rotate_points, bounding_box
-from compas.geometry import angle_vectors, project_point_plane
-from compas.geometry import add_vectors, subtract_vectors, scale_vector, normalize_vector
-from compas.utilities import pairwise
-
-from compas_quad.datastructures import QuadMesh
-from compas_quad.coloring import quad_mesh_polyedge_2_coloring
 
 # jax fdm
 from jax_fdm.datastructures import FDNetwork
-
-from jax_fdm.equilibrium import fdm
 from jax_fdm.equilibrium import constrained_fdm
-
-from jax_fdm.optimization import SLSQP, LBFGSB
-from jax_fdm.optimization import OptimizationRecorder
-
-from jax_fdm.parameters import EdgeForceDensityParameter
-from jax_fdm.parameters import NodeSupportZParameter
-
-from jax_fdm.goals import NodeResidualForceGoal
 from jax_fdm.goals import NodePointGoal
-
-from jax_fdm.losses import RootMeanSquaredError, SquaredError, MeanSquaredError, MeanAbsoluteError, AbsoluteError, PredictionError
 from jax_fdm.losses import Loss
-
+from jax_fdm.losses import SquaredError
+from jax_fdm.optimization import LBFGSB
+from jax_fdm.parameters import EdgeForceDensityParameter
 from jax_fdm.visualization import Viewer
+from scipy.spatial.distance import directed_hausdorff
 
 # fourf
 from fourf import DATA

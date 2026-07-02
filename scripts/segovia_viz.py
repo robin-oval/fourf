@@ -1,22 +1,14 @@
 import os
 from math import fabs
-from math import log
-from math import log10
 
+from compas.colors import ColorMap
 from compas.datastructures import Mesh
 from compas.datastructures import network_find_cycles
-
-from compas.colors import Color
-from compas.colors import ColorMap
-
 from compas.utilities import remap_values
-
 from jax_fdm.datastructures import FDNetwork
-from jax_fdm.equilibrium import fdm
 from jax_fdm.visualization import Viewer
 
 from fourf import DATA
-
 
 # ==========================================================================
 # Import datastructures

@@ -1,34 +1,27 @@
 import os
 from math import fabs
-from math import radians
-
-from compas_quad.datastructures import QuadMesh
-from compas.datastructures import network_find_cycles
-from compas.datastructures import mesh_weld
-from compas.geometry import normalize_vector
-from compas.geometry import dot_vectors
-from compas.datastructures import Mesh
-from compas.datastructures import Network
-from compas.datastructures import mesh_transformed
-from compas.datastructures import network_transformed
-from compas.geometry import Line
-from compas.geometry import Rotation
-from compas.geometry import Translation
-from compas.geometry import Transformation
 
 from compas.colors import Color
 from compas.colors import ColorMap
-
+from compas.datastructures import Mesh
+from compas.datastructures import Network
+from compas.datastructures import mesh_transformed
+from compas.datastructures import mesh_weld
+from compas.datastructures import network_find_cycles
+from compas.geometry import Line
+from compas.geometry import Transformation
+from compas.geometry import dot_vectors
+from compas.geometry import normalize_vector
 from compas.utilities import geometric_key_xy
 from compas.utilities import pairwise
-
+from compas_quad.datastructures import QuadMesh
 from jax_fdm.datastructures import FDNetwork
 from jax_fdm.visualization import Plotter
 from jax_fdm.visualization import Viewer
 
 from fourf import DATA
-from fourf.support import polyedge_types
 from fourf.sequence import quadmesh_polyedge_assembly_sequence
+from fourf.support import polyedge_types
 
 # ==========================================================================
 # Import datastructures

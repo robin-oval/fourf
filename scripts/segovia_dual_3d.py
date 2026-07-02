@@ -1,55 +1,45 @@
 import os
+from math import degrees
+from math import fabs
+from math import pi
+from math import radians
 
-from math import pi, radians, degrees, fabs
-
-from compas.datastructures import network_find_cycles, Mesh, Network, mesh_weld
-
-from compas.colors import Color, ColorMap
-from compas.geometry import Line, Polyline, distance_point_point, length_vector, length_vector_xy, sum_vectors, cross_vectors, rotate_points, bounding_box
-from compas.geometry import add_vectors, scale_vector, normalize_vector, angle_vectors, project_point_plane, normalize_vector, subtract_vectors
-from compas.geometry import dot_vectors, Point
-
-from compas_view2.shapes import Arrow
-
-from compas_quad.datastructures import CoarseQuadMesh
-from compas_quad.datastructures import QuadMesh
+from compas.datastructures import Mesh
+from compas.datastructures import Network
+from compas.datastructures import mesh_weld
+from compas.datastructures import network_find_cycles
+from compas.geometry import Line
+from compas.geometry import add_vectors
+from compas.geometry import cross_vectors
+from compas.geometry import dot_vectors
+from compas.geometry import normalize_vector
+from compas.geometry import rotate_points
+from compas.geometry import scale_vector
+from compas.utilities import pairwise
 from compas_quad.coloring import quad_mesh_polyedge_2_coloring
-
-from fourf import DATA
-
-from fourf.topology import threefold_vault
-from fourf.topology import quadmesh_densification
-from fourf.support import support_shortest_boundary_polyedges
-from fourf.support import polyedge_types
-from fourf.sequence import quadmesh_polyedge_assembly_sequence
-from fourf.utilities import mesh_to_fdnetwork
-
+from compas_quad.datastructures import QuadMesh
 from jax_fdm.datastructures import FDNetwork
-
-from jax_fdm.equilibrium import fdm, constrained_fdm
-from jax_fdm.optimization import LBFGSB, SLSQP, OptimizationRecorder
-from jax_fdm.parameters import EdgeForceDensityParameter, NodeSupportXParameter, NodeSupportYParameter, NodeSupportZParameter
-from jax_fdm.parameters import NodeLoadXParameter, NodeLoadYParameter, NodeLoadZParameter
-
-from jax_fdm.goals import NodePointGoal
-from jax_fdm.goals import EdgeLengthGoal
+from jax_fdm.equilibrium import constrained_fdm
+from jax_fdm.equilibrium import fdm
+from jax_fdm.goals import EdgeAngleGoal
 from jax_fdm.goals import EdgeDirectionGoal
-from jax_fdm.goals import NodeTangentAngleGoal
+from jax_fdm.goals import EdgesLengthEqualGoal
+from jax_fdm.goals import NodePointGoal
+from jax_fdm.goals import NodeResidualForceGoal
 from jax_fdm.goals import NodeXCoordinateGoal
 from jax_fdm.goals import NodeYCoordinateGoal
-from jax_fdm.goals import NodeResidualForceGoal
-from jax_fdm.goals import NodeZCoordinateGoal
-from jax_fdm.goals import NodePlaneGoal
-from jax_fdm.goals import NetworkLoadPathGoal
-from jax_fdm.goals import EdgesLengthEqualGoal
-from jax_fdm.goals import EdgeAngleGoal
-from jax_fdm.goals import NodeResidualForceGoal
-
-from jax_fdm.losses import L2Regularizer, SquaredError, Loss, PredictionError, AbsoluteError, MeanSquaredError, MeanAbsoluteError
-
+from jax_fdm.losses import L2Regularizer
+from jax_fdm.losses import Loss
+from jax_fdm.losses import MeanSquaredError
+from jax_fdm.losses import SquaredError
+from jax_fdm.optimization import LBFGSB
+from jax_fdm.parameters import EdgeForceDensityParameter
+from jax_fdm.parameters import NodeSupportZParameter
 from jax_fdm.visualization import Viewer
 
-from compas.utilities import pairwise
+from fourf import DATA
+from fourf.sequence import quadmesh_polyedge_assembly_sequence
+from fourf.support import polyedge_types
 
 # ==========================================================================
 # Parameters
@@ -785,7 +775,7 @@ if export:
         for u, v in pairwise(nodes):
             spine_center.add_edge(u, v)
 
-    filepath = os.path.join(DATA, f"tripod_network_dual_spine_center_corrected_3d.json")
+    filepath = os.path.join(DATA, "tripod_network_dual_spine_center_corrected_3d.json")
     spine_center.to_json(filepath)
 
     print("\nExported JSON files!")

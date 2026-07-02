@@ -1,56 +1,28 @@
 import os
 
-from collections import defaultdict
-from itertools import combinations
-
-from math import pi, radians, degrees
-
-from numpy import mean, std
-
-from operator import itemgetter
-
-from compas.colors import Color, ColorMap
-from compas.geometry import Line, Polyline, distance_point_point, length_vector, length_vector_xy, sum_vectors, cross_vectors, rotate_points, bounding_box
-from compas.geometry import add_vectors, scale_vector, normalize_vector
-
-from compas_quad.datastructures import CoarseQuadMesh
+from compas.colors import ColorMap
+from compas.datastructures import mesh_weld
+from compas.geometry import Line
+from compas.geometry import cross_vectors
+from compas.utilities import pairwise
 from compas_quad.coloring import quad_mesh_polyedge_2_coloring
-
-from fourf import DATA
-
-from fourf.topology import threefold_vault
-from fourf.topology import quadmesh_densification
-from fourf.support import support_shortest_boundary_polyedges
-from fourf.support import polyedge_types
-from fourf.sequence import quadmesh_polyedge_assembly_sequence
-from fourf.utilities import mesh_to_fdnetwork
-from fourf.view import view_f4
-
-from jax_fdm.equilibrium import fdm, constrained_fdm
-from jax_fdm.optimization import LBFGSB, SLSQP
-from jax_fdm.parameters import EdgeForceDensityParameter
-from jax_fdm.parameters import NodeSupportXParameter
-from jax_fdm.parameters import NodeSupportYParameter
-
-from jax_fdm.goals import NodePointGoal
+from compas_quad.datastructures import CoarseQuadMesh
+from jax_fdm.equilibrium import constrained_fdm
 from jax_fdm.goals import EdgeLengthGoal
-from jax_fdm.goals import EdgeDirectionGoal
-from jax_fdm.goals import NodeTangentAngleGoal
-from jax_fdm.goals import NodeXCoordinateGoal
-from jax_fdm.goals import NodeYCoordinateGoal
-from jax_fdm.goals import NodeResidualForceGoal
-from jax_fdm.goals import NodeZCoordinateGoal
-from jax_fdm.goals import NodePlaneGoal
-from jax_fdm.goals import NetworkLoadPathGoal
 from jax_fdm.goals import EdgesLengthEqualGoal
-
-from jax_fdm.constraints import EdgeLengthConstraint, EdgeForceConstraint, NodeZCoordinateConstraint
-from jax_fdm.losses import SquaredError, Loss, PredictionError
+from jax_fdm.goals import NodePlaneGoal
+from jax_fdm.goals import NodePointGoal
+from jax_fdm.losses import Loss
+from jax_fdm.losses import PredictionError
+from jax_fdm.losses import SquaredError
+from jax_fdm.optimization import LBFGSB
+from jax_fdm.parameters import EdgeForceDensityParameter
 from jax_fdm.visualization import Viewer
 
-from compas.utilities import pairwise
-
-from compas.datastructures import mesh_weld
+from fourf import DATA
+from fourf.sequence import quadmesh_polyedge_assembly_sequence
+from fourf.support import polyedge_types
+from fourf.utilities import mesh_to_fdnetwork
 
 # ==========================================================================
 # Parameters
