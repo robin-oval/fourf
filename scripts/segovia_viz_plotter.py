@@ -25,19 +25,19 @@ from fourf.support import polyedge_types
 # ==========================================================================
 
 # angle bounds
-l_start, l_end = 45, 15  # long spans, angle bounds and variation exponent [-]
-s_start, s_end = 30, 15  # short spans, angle bounds and variation exponent [-]
-max_step_sequential_short = 3
-min_step = -1
-max_step = 5
+L_START, L_END = 45, 15  # long spans, angle bounds and variation exponent [-]
+S_START, S_END = 30, 15  # short spans, angle bounds and variation exponent [-]
+MAX_STEP_SEQUENTIAL_SHORT = 3
+MIN_STEP = -1
+MAX_STEP = 5
 
-save_figure = False
-plot_lines = False
-plot_shadow = False
-plot_spine_projection = True
+SAVE_FIGURE = False
+PLOT_LINES = False
+PLOT_SHADOW = False
+PLOT_SPINE_PROJECTION = True
 
-plot_mesh = True
-vertexsize = 4
+PLOT_MESH = True
+VERTEXSIZE = 4
 
 FILE_IN = os.path.abspath(os.path.join(DATA, "tripod_network_dual_spine_3d.json"))
 network_spine = Network.from_json(FILE_IN)
@@ -177,7 +177,7 @@ edge2step = {}
 for u, v in mesh.edges():
     edge2step[tuple(sorted((u, v)))] = max([vkey2step[u], vkey2step[v]])
 
-step2edges = {step: [] for step in range(min_step, max_step + 1)}
+step2edges = {step: [] for step in range(MIN_STEP, MAX_STEP + 1)}
 for u, v in mesh.edges():
     step = max([vkey2step[u], vkey2step[v]])
     step2edges[step].append((u, v))
@@ -220,23 +220,23 @@ for edge in profile_edges:
     if edge_step in (0, -1):
         continue
 
-    angle = l_start + (l_end - l_start) * ((edge_step - 1) / (max_step - 1))
+    angle = L_START + (L_END - L_START) * ((edge_step - 1) / (MAX_STEP - 1))
 
     if edge in profile_edges_span_short or (v, u) in profile_edges_span_short:
-        angle = s_start + (s_end - s_start) * ((edge_step - 1) / (max_step - 3))
+        angle = S_START + (S_END - S_START) * ((edge_step - 1) / (MAX_STEP - 3))
 
-    ratio = 1 - ((angle - l_end) / (l_start - l_end))
+    ratio = 1 - ((angle - L_END) / (L_START - L_END))
 
     edgelabels[(u, v)] = angle
     edgelabels[(v, u)] = angle
 
 # edge widths
 edgewidth = {}
-target_step = 3
+TARGET_STEP = 3
 for u, v in mesh.edges():
     width = 0.001
     edge_step = edge2step.get((u, v), edge2step.get((v, u)))
-    if edge_step == target_step:
+    if edge_step == TARGET_STEP:
         width = 1.
     edgewidth[(u, v)] = width
 
@@ -257,13 +257,13 @@ viewer = Viewer(width=1600, height=900, show_grid=False)
 projection = viewer.view.camera.viewworld()
 T = Transformation(projection.tolist())
 
-if plot_shadow:
+if PLOT_SHADOW:
     plotter.add(mesh_2d.transformed(T),
                 show_vertices=False,
                 show_edges=False,
                 facecolor={fkey: Color.grey().lightened(70) for fkey in mesh_2d.faces()})
 
-if plot_spine_projection:
+if PLOT_SPINE_PROJECTION:
     plotter.add(mesh_spine_2d.transformed(T),
                 show_vertices=False,
                 edgewidth=0.2,
@@ -271,10 +271,10 @@ if plot_spine_projection:
                 edgecolor={edge: Color.grey() for edge in network_spine_2d.edges()}
                 )
 
-if plot_mesh:
+if PLOT_MESH:
     artist = plotter.add(mesh.transformed(T),
                         show_vertices=True,
-                        vertexsize=vertexsize,
+                        vertexsize=VERTEXSIZE,
                         vertexcolor={vkey: Color.white() for vkey in mesh.vertices()},
                         show_edges=True,
                         edgewidth=edgewidth,
@@ -282,7 +282,7 @@ if plot_mesh:
                         show_faces=False,
                         facecolor=facecolor)
 
-if plot_lines:
+if PLOT_LINES:
     gkey_key = {TOL.geometric_key_xy(mesh.vertex_coordinates(vkey)): vkey for vkey in mesh.vertices()}
     for vkey in mesh_2d.vertices_on_boundary():
         pb = mesh_2d.vertex_coordinates(vkey)
@@ -295,6 +295,6 @@ if plot_lines:
 
 # artist.draw_edgelabels(edgelabels)
 plotter.zoom_extents(padding=-0.2)
-if save_figure:
+if SAVE_FIGURE:
     plotter.save("innixar_goals_lines_3d.pdf")
 plotter.show()

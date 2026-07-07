@@ -79,8 +79,8 @@ ratios = remap_values(forces, original_min=0.0, original_max=max(forces_final))
 edgecolor = {edge: cmap(ratio) for edge, ratio in zip(edges, ratios)}
 
 # edge widths
-width_min, width_max = 0.001, 0.07
-widths = remap_values(forces, width_min, width_max, original_min=0.0, original_max=max(forces_final))
+WIDTH_MIN, WIDTH_MAX = 0.001, 0.07
+widths = remap_values(forces, WIDTH_MIN, WIDTH_MAX, original_min=0.0, original_max=max(forces_final))
 edgewidth = {edge: width for edge, width in zip(edges, widths)}
 
 # viz

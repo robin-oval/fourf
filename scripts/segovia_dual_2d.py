@@ -29,62 +29,62 @@ from fourf.utilities import mesh_to_fdnetwork
 # ==========================================================================
 
 
-brick_length = 0.225   # [m]
-brick_width = 0.1   # [m]
-brick_thickness = 0.025  # [m]
-brick_layers = 3  # [-]
-brick_density = 16.5  # [kN/m3]
-comp_strength = 5.0  # [MPa]
+BRICK_LENGTH = 0.225   # [m]
+BRICK_WIDTH = 0.1   # [m]
+BRICK_THICKNESS = 0.025  # [m]
+BRICK_LAYERS = 3  # [-]
+BRICK_DENSITY = 16.5  # [kN/m3]
+COMP_STRENGTH = 5.0  # [MPa]
 
-target_edge_length = 0.25  # 0.25 [m] for mesh subdivision
+TARGET_EDGE_LENGTH = 0.25  # 0.25 [m] for mesh subdivision
 
-dead_load = 1.0  # dead load [kN/m2]
-pz = 0.0
-q0 = -1.0  # initial force densities [kN/m]
+DEAD_LOAD = 1.0  # dead load [kN/m2]
+PZ = 0.0
+Q0 = -1.0  # initial force densities [kN/m]
 
 opt = LBFGSB  # optimization solver
-qmin, qmax = None, -1e-1  # bound on force densities [kN/m]
-maxiter = 5000  # maximum number of iterations
-tol = 1e-6  # optimization tolerance
+QMIN, QMAX = None, -1e-1  # bound on force densities [kN/m]
+MAXITER = 5000  # maximum number of iterations
+TOL = 1e-6  # optimization tolerance
 
 # aim for target positions
-add_node_spine_xyz_goal = True
-weight_node_spine_xyz_goal = 100.0
+ADD_NODE_SPINE_XYZ_GOAL = True
+WEIGHT_NODE_SPINE_XYZ_GOAL = 100.0
 
 # # keep spine planar
-add_spine_planarity_goal = False
-weight_spine_planarity_goal = 10.0
+ADD_SPINE_PLANARITY_GOAL = False
+WEIGHT_SPINE_PLANARITY_GOAL = 10.0
 
 # # keep profile planar
-add_profile_planarity_goal = False  # True
-weight_profile_planarity_goal = 10.0
+ADD_PROFILE_PLANARITY_GOAL = False  # True
+WEIGHT_PROFILE_PLANARITY_GOAL = 10.0
 
 # all edges length goal
-add_edge_length_goal = True
-length_factor = 0.8
-weight_edge_length_goal = 1.0
+ADD_EDGE_LENGTH_GOAL = True
+LENGTH_FACTOR = 0.8
+WEIGHT_EDGE_LENGTH_GOAL = 1.0
 
 # edge length goal to obtain constant brick course widths
-add_edge_length_profile_goal = False
-weight_edge_length_profile_goal = 1.0
+ADD_EDGE_LENGTH_PROFILE_GOAL = False
+WEIGHT_EDGE_LENGTH_PROFILE_GOAL = 1.0
 
 # edge length goal to obtain constant brick course widths
-add_edge_length_strips_goal = False
-weight_edge_length_strips_goal = 0.1  # 0.1
+ADD_EDGE_LENGTH_STRIPS_GOAL = False
+WEIGHT_EDGE_LENGTH_STRIPS_GOAL = 0.1  # 0.1
 
 # edge equalize length goal to obtain constant brick course widths
-add_edge_length_equal_strips_goal = False  # True
-weight_edge_length_equal_strips_goal = 0.1
+ADD_EDGE_LENGTH_EQUAL_STRIPS_GOAL = False  # True
+WEIGHT_EDGE_LENGTH_EQUAL_STRIPS_GOAL = 0.1
 
 # edge equalize length goals to polyedges parallel to spine
-add_edge_length_equal_polyedges_goal = False  # True
-weight_edge_length_equal_polyedges_goal = 0.1
+ADD_EDGE_LENGTH_EQUAL_POLYEDGES_GOAL = False  # True
+WEIGHT_EDGE_LENGTH_EQUAL_POLYEDGES_GOAL = 0.1
 
 # controls
-optimize = False
-view = True
-results = False
-export = False
+OPTIMIZE = False
+VIEW = True
+RESULTS = False
+EXPORT = False
 
 # ==========================================================================
 # Import dual mesh
@@ -114,7 +114,7 @@ for skey, strip in mesh.strips(True):
     if strip[0][0] in hexagon or strip[-1][0] in hexagon:
         mesh.strip_density(skey, 1)
     else:
-        mesh.set_strip_density_target(skey, target_edge_length)
+        mesh.set_strip_density_target(skey, TARGET_EDGE_LENGTH)
 
 mesh.densification()
 
@@ -225,13 +225,13 @@ pkey2type = polyedge_types(mesh, supported_pkeys, dual=True)
 pkey2step = quadmesh_polyedge_assembly_sequence(mesh, pkey2type)
 vkey2step = {vkey: step for pkey, step in pkey2step.items() for vkey in mesh.polyedge_vertices(pkey) if step is not None}
 steps = set([step for step in pkey2step.values() if step is not None])
-min_step, max_step = int(min(steps)), int(max(steps))
+MIN_STEP, MAX_STEP = int(min(steps)), int(max(steps))
 
 edge2step = {}
 for u, v in mesh.edges():
     edge2step[tuple(sorted((u, v)))] = max([vkey2step[u], vkey2step[v]])
 
-step2edges = {step: [] for step in range(min_step, max_step + 1)}
+step2edges = {step: [] for step in range(MIN_STEP, MAX_STEP + 1)}
 for u, v in mesh.edges():
     step = max([vkey2step[u], vkey2step[v]])
     step2edges[step].append((u, v))
@@ -248,19 +248,19 @@ edges1 = [edge for pkey in mesh.polyedges() for edge in mesh.polyedge_edges(pkey
 # Create FD network
 # ==========================================================================
 
-network = mesh_to_fdnetwork(mesh, supported_vkeys, pz, q0)
+network = mesh_to_fdnetwork(mesh, supported_vkeys, PZ, Q0)
 network0 = network.copy()
 
 # ==========================================================================
 # Parameters
 # ==========================================================================
 
-if optimize:
+if OPTIMIZE:
 
     parameters = []
 
     for edge in network.edges():
-        parameter = EdgeForceDensityParameter(edge, qmin, qmax)
+        parameter = EdgeForceDensityParameter(edge, QMIN, QMAX)
         parameters.append(parameter)
 
 # ==========================================================================
@@ -271,42 +271,42 @@ if optimize:
 
     # spine xyz
     goals_spine_xyz = []
-    if add_node_spine_xyz_goal:
+    if ADD_NODE_SPINE_XYZ_GOAL:
         for node in spine_nodes:
             point = network.node_coordinates(node)
-            goal = NodePointGoal(node, target=point, weight=weight_node_spine_xyz_goal)
+            goal = NodePointGoal(node, target=point, weight=WEIGHT_NODE_SPINE_XYZ_GOAL)
             goals_spine_xyz.append(goal)
         print('{} SpineNodesPointGoal'.format(len(goals_spine_xyz)))
 
     # spine planarity
     goals_spine_planarity = []
-    if add_spine_planarity_goal:
+    if ADD_SPINE_PLANARITY_GOAL:
         for polyedge in spine_polyedges:
             vector = mesh.edge_vector((polyedge[0], polyedge[1]))
             origin = mesh.vertex_coordinates(polyedge[0])
             normal = cross_vectors(vector, [0.0, 0.0, 1.0])
             plane = (origin, normal)
             for node in polyedge[1:]:
-                goal = NodePlaneGoal(node, plane, weight_spine_planarity_goal)
+                goal = NodePlaneGoal(node, plane, WEIGHT_SPINE_PLANARITY_GOAL)
                 goals_spine_planarity.append(goal)
         print('{} SpinePlanarityGoal'.format(len(goals_spine_planarity)))
 
     # profile planarity
     goals_profile_planarity = []
-    if add_profile_planarity_goal:
+    if ADD_PROFILE_PLANARITY_GOAL:
         for polyedge in profile_polyedges:
             vector = mesh.edge_vector((polyedge[0], polyedge[1]))
             origin = mesh.vertex_coordinates(polyedge[0])
             normal = cross_vectors(vector, [0.0, 0.0, 1.0])
             plane = (origin, normal)
             for node in polyedge[1:]:
-                goal = NodePlaneGoal(node, plane, weight_profile_planarity_goal)
+                goal = NodePlaneGoal(node, plane, WEIGHT_PROFILE_PLANARITY_GOAL)
                 goals_profile_planarity.append(goal)
         print('{} ProfilePlanarityGoal'.format(len(goals_spine_planarity)))
 
     # length of profile curves edges
     goals_length_profile = []
-    if add_edge_length_profile_goal:
+    if ADD_EDGE_LENGTH_PROFILE_GOAL:
         for polyedge in profile_polyedges:
 
             for i, edge in enumerate(pairwise(polyedge)):
@@ -317,7 +317,7 @@ if optimize:
                 if not network.has_edge((u, v)):
                     u, v = v, u
                 edge = (u, v)
-                goal = EdgeLengthGoal(edge, target=target_edge_length * factor, weight=weight_edge_length_profile_goal)
+                goal = EdgeLengthGoal(edge, target=TARGET_EDGE_LENGTH * factor, weight=WEIGHT_EDGE_LENGTH_PROFILE_GOAL)
 
                 goals_length_profile.append(goal)
 
@@ -325,7 +325,7 @@ if optimize:
 
     # edge equalize length goals to polyedges parallel to spine
     goals_length_equal_polyedges = []
-    if add_edge_length_equal_polyedges_goal:
+    if ADD_EDGE_LENGTH_EQUAL_POLYEDGES_GOAL:
         for pkey, polyedge in mesh.polyedges(True):
             ptype = pkey2type[pkey]
             if ptype != "span":
@@ -335,30 +335,30 @@ if optimize:
                 if not network.has_edge((u, v)):
                     u, v = v, u
                 edges.append((u, v))
-            goal = EdgesLengthEqualGoal(edges, weight=weight_edge_length_equal_polyedges_goal)
+            goal = EdgesLengthEqualGoal(edges, weight=WEIGHT_EDGE_LENGTH_EQUAL_POLYEDGES_GOAL)
             goals_length_equal_polyedges.append(goal)
         print('{} EdgePolyedgesEqualLengthGoal'.format(len(goals_length_equal_polyedges)))
 
     goals_length_equal_strips = []
-    if add_edge_length_equal_strips_goal:
+    if ADD_EDGE_LENGTH_EQUAL_STRIPS_GOAL:
 
-        for i in range(0, max_step + 1):
+        for i in range(0, MAX_STEP + 1):
             edges = step2edges[i]
             # edges = [edge for edge in step2edges[i] if edge in edges1]
-            goal = EdgesLengthEqualGoal(edges, weight=weight_edge_length_equal_strips_goal)
+            goal = EdgesLengthEqualGoal(edges, weight=WEIGHT_EDGE_LENGTH_EQUAL_STRIPS_GOAL)
             goals_length_equal_strips.append(goal)
 
         print('{} EdgeStripsEqualLengthGoal'.format(len(goals_length_equal_strips)))
 
     goals_length = []
-    if add_edge_length_goal:
+    if ADD_EDGE_LENGTH_GOAL:
         for u, v in edges0 + edges1:
             if (u, v) in profile_edges or (v, u) in profile_edges:
                 continue
             if not network.has_edge((u, v)):
                 u, v = v, u
             edge = (u, v)
-            length = mesh.edge_length(edge) * length_factor
+            length = mesh.edge_length(edge) * LENGTH_FACTOR
             goal = EdgeLengthGoal(edge, length)#  weight_edge_length_goal)
             goals_length.append(goal)
 
@@ -386,8 +386,8 @@ if optimize:
                               optimizer=opt(),
                               parameters=parameters,
                               loss=loss,
-                              maxiter=maxiter,
-                              tol=tol
+                              maxiter=MAXITER,
+                              tol=TOL
                               )
 
     cnetwork1 = network.copy()
@@ -401,7 +401,7 @@ if optimize:
         xyz = network.node_coordinates(vkey)
         mesh.vertex_attributes(vkey, names="xyz", values=xyz)
 
-    if export:
+    if EXPORT:
         for name, datastruct in {"network": network, "mesh": mesh}.items():
             filepath = os.path.join(DATA, f"tripod_{name}_dual_2d.json")
             datastruct.to_json(filepath)
@@ -411,7 +411,7 @@ if optimize:
 # Visualizationj
 # ==========================================================================
 
-if view:
+if VIEW:
     viewer = Viewer(width=1600, height=900, show_grid=False)
 
     viewer.config.renderer.backgroundcolor = Color(0.1, 0.1, 0.1)  # change background to black
@@ -437,10 +437,10 @@ if view:
     #         line = Line(*mesh.edge_coordinates(edge))
     #         viewer.add(line, linewidth=4.)
 
-    mins = 1
-    maxs = max_step + 1
+    MINS = 1
+    maxs = MAX_STEP + 1
     cmap = ColorMap.from_mpl("viridis")
-    for i in range(mins, maxs):
+    for i in range(MINS, maxs):
         edges = step2edges[i]
         for edge in edges:
             line = Line(*network.edge_coordinates(edge))
@@ -471,17 +471,17 @@ if view:
     # polyedges
     for polyedge in profile_polyedges:
         for edge in pairwise(polyedge):
-            x = edge2step[tuple(sorted(edge))] / max_step
+            x = edge2step[tuple(sorted(edge))] / MAX_STEP
             viewer.add(Line(*mesh.edge_coordinates(edge)), linecolor=(0.0, 0.2 + 0.8 * x, 0.2 + 0.8 * x), linewidth=2.0)
 
     # edges 0
     for edge in edges0:
-        x = edge2step[tuple(sorted(edge))] / max_step
+        x = edge2step[tuple(sorted(edge))] / MAX_STEP
         viewer.add(Line(*mesh.edge_coordinates(edge)), linecolor=(0.5 * x, 0.5 * x, 0.5 * x), linewidth=2.)
 
     # edges 1
     for edge in edges1:
-        x = edge2step[tuple(sorted(edge))] / max_step
+        x = edge2step[tuple(sorted(edge))] / MAX_STEP
         linecolor = (0.8 * x, 1.0, 0.8 * x)
         viewer.add(Line(*mesh.edge_coordinates(edge)), linecolor=linecolor, linewidth=2.)
 

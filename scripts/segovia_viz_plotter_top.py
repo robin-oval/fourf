@@ -19,11 +19,11 @@ from fourf.support import polyedge_types
 # ==========================================================================
 
 # angle bounds
-l_start, l_end = 45, 15  # long spans, angle bounds and variation exponent [-]
-s_start, s_end = 30, 15  # short spans, angle bounds and variation exponent [-]
-max_step_sequential_short = 3
-min_step = -1
-max_step = 5
+L_START, L_END = 45, 15  # long spans, angle bounds and variation exponent [-]
+S_START, S_END = 30, 15  # short spans, angle bounds and variation exponent [-]
+MAX_STEP_SEQUENTIAL_SHORT = 3
+MIN_STEP = -1
+MAX_STEP = 5
 
 # FILE_IN = os.path.abspath(os.path.join(DATA, "tripod_network_dual_spine_3d.json"))
 FILE_IN = os.path.abspath(os.path.join(DATA, "tripod_network_dual_3d_full_step_5.json"))
@@ -152,7 +152,7 @@ edge2step = {}
 for u, v in mesh.edges():
     edge2step[tuple(sorted((u, v)))] = max([vkey2step[u], vkey2step[v]])
 
-step2edges = {step: [] for step in range(min_step, max_step + 1)}
+step2edges = {step: [] for step in range(MIN_STEP, MAX_STEP + 1)}
 for u, v in mesh.edges():
     step = max([vkey2step[u], vkey2step[v]])
     step2edges[step].append((u, v))
@@ -195,15 +195,15 @@ for edge in profile_edges:
     if edge_step in (0, -1):
         continue
 
-    angle = l_start + (l_end - l_start) * ((edge_step - 1) / (max_step - 1))
+    angle = L_START + (L_END - L_START) * ((edge_step - 1) / (MAX_STEP - 1))
 
     if edge in profile_edges_span_short or (v, u) in profile_edges_span_short:
-        angle = s_start + (s_end - s_start) * ((edge_step - 1) / (max_step - 3))
+        angle = S_START + (S_END - S_START) * ((edge_step - 1) / (MAX_STEP - 3))
 
     else:
         print(angle, 90 - angle)
 
-    ratio = 1 - ((angle - l_end) / (l_start - l_end))
+    ratio = 1 - ((angle - L_END) / (L_START - L_END))
 
     edgelabels[(u, v)] = angle
     edgelabels[(v, u)] = angle

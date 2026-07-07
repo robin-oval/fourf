@@ -44,64 +44,64 @@ from fourf.support import polyedge_types
 # ==========================================================================
 
 # controls
-export = False
-view = True
+EXPORT = False
+VIEW = True
 
 # network modifiers
-add_bracing = True
-add_bracing_to_spine = True
-delete_supported_edges = False
-offset_normal = 0.0  # 0.025 / 2 (to offset mesh based on the normal of final geometry)
+ADD_BRACING = True
+ADD_BRACING_TO_SPINE = True
+DELETE_SUPPORTED_EDGES = False
+OFFSET_NORMAL = 0.0  # 0.025 / 2 (to offset mesh based on the normal of final geometry)
 
 # brick hollow properties
-brick_hollow_thickness = 0.025  # [m]
-brick_hollow_layers = 2  # 2 [-]
-brick_hollow_density = 11.0  # [kN/m3]
+BRICK_HOLLOW_THICKNESS = 0.025  # [m]
+BRICK_HOLLOW_LAYERS = 2  # 2 [-]
+BRICK_HOLLOW_DENSITY = 11.0  # [kN/m3]
 
 # brick solid properties
-brick_solid_thickness = 0.04  # [m]
-brick_solid_layers = 1  # 1 [-]
-brick_solid_density = 18.0  # [kN/m3]
+BRICK_SOLID_THICKNESS = 0.04  # [m]
+BRICK_SOLID_LAYERS = 1  # 1 [-]
+BRICK_SOLID_DENSITY = 18.0  # [kN/m3]
 
 # white mortar properties
-mortar_thickness = 0.012  # 0.015, [m]
-mortar_layers = 2  # 2
-mortar_density = 19.0  # 19 [kN/m3]
+MORTAR_THICKNESS = 0.012  # 0.015, [m]
+MORTAR_LAYERS = 2  # 2
+MORTAR_DENSITY = 19.0  # 19 [kN/m3]
 
 # Additional dead load
-super_dead_pz = 0.0  # [kN/m2]
+SUPER_DEAD_PZ = 0.0  # [kN/m2]
 
 # vertical area load (approximated self-weight) [kN/m2]
-brick_hollow_pz = brick_hollow_density * brick_hollow_thickness * brick_hollow_layers
-brick_solid_pz = brick_solid_density * brick_solid_thickness * brick_solid_layers
-mortar_pz = mortar_density * mortar_thickness * mortar_layers
-pz = brick_hollow_pz + brick_solid_pz + mortar_pz + super_dead_pz
+BRICK_HOLLOW_PZ = BRICK_HOLLOW_DENSITY * BRICK_HOLLOW_THICKNESS * BRICK_HOLLOW_LAYERS
+BRICK_SOLID_PZ = BRICK_SOLID_DENSITY * BRICK_SOLID_THICKNESS * BRICK_SOLID_LAYERS
+MORTAR_PZ = MORTAR_DENSITY * MORTAR_THICKNESS * MORTAR_LAYERS
+PZ = BRICK_HOLLOW_PZ + BRICK_SOLID_PZ + MORTAR_PZ + SUPER_DEAD_PZ
 
-print(f"Area load: {pz:.2f} [kN/m2] (Brick hollow:  {brick_hollow_pz:.2f} [kN/m2]\tBrick solid:  {brick_solid_pz:.2f} [kN/m2]\tMortar {mortar_pz:.2f} [kN/m2]\tExtra dead{super_dead_pz:.2f} [kN/m2])")
+print(f"Area load: {PZ:.2f} [kN/m2] (Brick hollow:  {BRICK_HOLLOW_PZ:.2f} [kN/m2]\tBrick solid:  {BRICK_SOLID_PZ:.2f} [kN/m2]\tMortar {MORTAR_PZ:.2f} [kN/m2]\tExtra dead{SUPER_DEAD_PZ:.2f} [kN/m2])")
 
 # sequential form finding
-start_step = 1
-max_step_sequential = 5  # 5
-max_step_sequential_short = 3  # 3
+START_STEP = 1
+MAX_STEP_SEQUENTIAL = 5  # 5
+MAX_STEP_SEQUENTIAL_SHORT = 3  # 3
 
 # optimization
-qmin, qmax = -20.0, -1e-8  # min and max force densities
+QMIN, QMAX = -20.0, -1e-8  # min and max force densities
 optimizer = LBFGSB   # the optimization algorithm
 error_fn = SquaredError  # error term in the loss function
-maxiter = 10000  # optimizer maximum iterations
-tol = 1e-8  # optimizer tolerance
+MAXITER = 10000  # optimizer maximum iterations
+TOL = 1e-8  # optimizer tolerance
 
 # update force densities of original network after every optimization step
-update_qs_after_optimization = True
+UPDATE_QS_AFTER_OPTIMIZATION = True
 
 # add supports to the optimization parameters list
-parametrize_supports = False
-xytol = 0.025  # the amount supports can wiggle on x and y from their current position
+PARAMETRIZE_SUPPORTS = False
+XYTOL = 0.025  # the amount supports can wiggle on x and y from their current position
 
-weight_goals_per_step = True  # prioritize xyz matching of vertices at current step
-alpha_xyz = 1.0  # target xyz goal
-alpha_length = 0.0  # target lengths goal
-alpha_reg = 0.0  # regularizer
+WEIGHT_GOALS_PER_STEP = True  # prioritize xyz matching of vertices at current step
+ALPHA_XYZ = 1.0  # target xyz goal
+ALPHA_LENGTH = 0.0  # target lengths goal
+ALPHA_REG = 0.0  # regularizer
 
 # ==========================================================================
 # Import target mesh
@@ -250,13 +250,13 @@ pkey2type = polyedge_types(mesh, supported_pkeys, dual=True)
 pkey2step = quadmesh_polyedge_assembly_sequence(mesh, pkey2type)
 vkey2step = {vkey: step for pkey, step in pkey2step.items() for vkey in mesh.polyedge_vertices(pkey) if step is not None and step >= 0}
 steps = set([step for step in pkey2step.values() if step is not None])
-min_step, max_step = int(min(steps)), int(max(steps))
+MIN_STEP, MAX_STEP = int(min(steps)), int(max(steps))
 
 edge2step = {}
 for u, v in mesh.edges():
     edge2step[tuple(sorted((u, v)))] = max([vkey2step[u], vkey2step[v]])
 
-step2edges = {step: [] for step in range(min_step, max_step + 1)}
+step2edges = {step: [] for step in range(MIN_STEP, MAX_STEP + 1)}
 for u, v in mesh.edges():
     step = max([vkey2step[u], vkey2step[v]])
     step2edges[step].append((u, v))
@@ -294,12 +294,12 @@ for pkey, polyedge in mesh.polyedges(True):
 # Offset mesh
 # ==========================================================================
 
-if offset_normal:
+if OFFSET_NORMAL:
 
     for vkey in mesh.vertices():
         xyz = mesh.vertex_coordinates(vkey)
         normal = normalize_vector(mesh.vertex_normal(vkey))
-        xyz_new = add_vectors(xyz, scale_vector(normal, offset_normal))
+        xyz_new = add_vectors(xyz, scale_vector(normal, OFFSET_NORMAL))
         mesh.vertex_attributes(vkey, "xyz", xyz_new)
         network.node_attributes(vkey, "xyz", xyz_new)
 
@@ -309,20 +309,20 @@ if offset_normal:
 
 for node in network.nodes():
     vertex_area = mesh.vertex_area(node)
-    network.node_load(node, load=[0.0, 0.0, vertex_area * pz * -1.0])
+    network.node_load(node, load=[0.0, 0.0, vertex_area * PZ * -1.0])
 
 # ==========================================================================
 # Add bracing edges
 # ==========================================================================
 
 bracing_edges = []
-if add_bracing:
+if ADD_BRACING:
     print("\nAdding bracing edges")
     for fkey in mesh.faces():
         vertices = mesh.face_vertices(fkey)
 
         # skip faces in spine
-        if not add_bracing_to_spine:
+        if not ADD_BRACING_TO_SPINE:
             if all(vkey2step[vkey] == 0 for vkey in vertices):
                 continue
 
@@ -343,7 +343,7 @@ if add_bracing:
 # Delete supported edges
 # ==========================================================================
 
-if delete_supported_edges:
+if DELETE_SUPPORTED_EDGES:
     print("\nDeleting supported edges")
     deletable = []
     for edge in network.edges():
@@ -364,7 +364,7 @@ network0 = network.copy()
 # Sequential constrained form-finding
 # ==========================================================================
 
-for step in range(start_step, max_step_sequential + 1):
+for step in range(START_STEP, MAX_STEP_SEQUENTIAL + 1):
 
     print(f"\n***Step: {step}***")
 
@@ -375,7 +375,7 @@ for step in range(start_step, max_step_sequential + 1):
         node_step = vkey2step[node]
 
         if node in nodes_span_short:
-            if node_step > max_step_sequential_short or node_step > step:
+            if node_step > MAX_STEP_SEQUENTIAL_SHORT or node_step > step:
                 deletable.append(node)
         else:
             if node_step > step:
@@ -390,10 +390,10 @@ for step in range(start_step, max_step_sequential + 1):
 
     parameters = []
     for edge in network.edges():
-        parameter = EdgeForceDensityParameter(edge, qmin, qmax)
+        parameter = EdgeForceDensityParameter(edge, QMIN, QMAX)
         parameters.append(parameter)
 
-    if parametrize_supports:
+    if PARAMETRIZE_SUPPORTS:
 
         print("\nAdding supports' XY coordinates as optimization parameters")
         for node in network.nodes_supports():
@@ -402,9 +402,9 @@ for step in range(start_step, max_step_sequential + 1):
                 continue
             else:
                 x, y, _ = network0.node_coordinates(node)
-                parameter = NodeSupportXParameter(node, x-xytol, x+xytol)
+                parameter = NodeSupportXParameter(node, x-XYTOL, x+XYTOL)
                 parameters.append(parameter)
-                parameter = NodeSupportYParameter(node, y-xytol, y+xytol)
+                parameter = NodeSupportYParameter(node, y-XYTOL, y+XYTOL)
                 parameters.append(parameter)
 
 
@@ -418,7 +418,7 @@ for step in range(start_step, max_step_sequential + 1):
         point = network0.node_coordinates(node)
         weight_xyz = 1.0
 
-        if weight_goals_per_step:
+        if WEIGHT_GOALS_PER_STEP:
             node_step = vkey2step[node]
             weight_xyz = node_step / step
 
@@ -433,9 +433,9 @@ for step in range(start_step, max_step_sequential + 1):
 # Combine error functions and regularizer into custom loss function
 # ==========================================================================
 
-    loss = Loss(error_fn(goals_xyz, alpha_xyz),
-                error_fn(goals_length, alpha_length),
-                L2Regularizer(alpha_reg))
+    loss = Loss(error_fn(goals_xyz, ALPHA_XYZ),
+                error_fn(goals_length, ALPHA_LENGTH),
+                L2Regularizer(ALPHA_REG))
 
 # ==========================================================================
 # Solve constrained form-finding problem
@@ -445,8 +445,8 @@ for step in range(start_step, max_step_sequential + 1):
                               optimizer=optimizer(),
                               loss=loss,
                               parameters=parameters,
-                              maxiter=maxiter,
-                              tol=tol)
+                              maxiter=MAXITER,
+                              tol=TOL)
 
 # ==========================================================================
 # Report stats
@@ -458,7 +458,7 @@ for step in range(start_step, max_step_sequential + 1):
 # Update force densities
 # ==========================================================================
 
-    if update_qs_after_optimization:
+    if UPDATE_QS_AFTER_OPTIMIZATION:
         for edge in network.edges():
             q = network.edge_forcedensity(edge)
             network0.edge_forcedensity(edge, q)
@@ -467,10 +467,10 @@ for step in range(start_step, max_step_sequential + 1):
 # Hausdorff distance
 # ==========================================================================
 
-    U = np.array([network0.node_coordinates(node) for node in network.nodes_free()])
-    V = np.array([network.node_coordinates(node) for node in network.nodes_free()])
-    directed_u = directed_hausdorff(U, V)[0]
-    directed_v = directed_hausdorff(V, U)[0]
+    u = np.array([network0.node_coordinates(node) for node in network.nodes_free()])
+    v = np.array([network.node_coordinates(node) for node in network.nodes_free()])
+    directed_u = directed_hausdorff(u, v)[0]
+    directed_v = directed_hausdorff(v, u)[0]
     hausdorff = max(directed_u, directed_v)
 
     print(f"\nHausdorff distances: U: {directed_u:.3f}\tV: {directed_v:.3f}\tUV: {round(hausdorff, 3)}")
@@ -479,9 +479,9 @@ for step in range(start_step, max_step_sequential + 1):
 # Export JSON
 # ==========================================================================
 
-    if export:
+    if EXPORT:
         filename = f"tripod_network_dual_bestfit_3d_step_{step}.json"
-        if add_bracing:
+        if ADD_BRACING:
             filename = f"tripod_network_dual_bestfit_braced_3d_step_{step}.json"
         filepath = os.path.join(DATA, filename)
         network.to_json(filepath)
@@ -491,18 +491,19 @@ for step in range(start_step, max_step_sequential + 1):
 # Visualization
 # ==========================================================================
 
-    if view:
+    if VIEW:
         print("\nViewing")
         viewer = Viewer(width=1600, height=900, show_grid=False)
 
         viewer.config.renderer.backgroundcolor = Color(0.1, 0.1, 0.1)  # change background to dark gray
 
         # best-fit network
-        viewer.add(network,
-                   edgewidth=(0.001, 0.05),
-                   edgecolor="fd",
-                   show_loads=True,
-                   loadscale=2.0)
+        # viewer.add(network,
+        #            edgewidth=(0.001, 0.05),
+        #            edgecolor="fd",
+        #            loadscale=2.0,
+        #            show_reactions=False,
+        #            show_loads=False)
 
         # target network
         viewer.add(network0.copy(cls=Network),
@@ -518,3 +519,5 @@ for step in range(start_step, max_step_sequential + 1):
 
         # show le crème
         viewer.show()
+
+        del viewer

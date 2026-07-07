@@ -26,44 +26,44 @@ from fourf import DATA
 # ==========================================================================
 
 # controls
-export = False
-view = True
+EXPORT = False
+VIEW = True
 
 # brick hollow properties
-brick_hollow_thickness = 0.025  # [m]
-brick_hollow_layers = 2  # 2 [-]
-brick_hollow_density = 11.0  # [kN/m3]
+BRICK_HOLLOW_THICKNESS = 0.025  # [m]
+BRICK_HOLLOW_LAYERS = 2  # 2 [-]
+BRICK_HOLLOW_DENSITY = 11.0  # [kN/m3]
 
 # brick solid properties
-brick_solid_thickness = 0.04  # [m]
-brick_solid_layers = 1  # [-]
-brick_solid_density = 18.0  # [kN/m3]
+BRICK_SOLID_THICKNESS = 0.04  # [m]
+BRICK_SOLID_LAYERS = 1  # [-]
+BRICK_SOLID_DENSITY = 18.0  # [kN/m3]
 
 # white mortar properties
-mortar_thickness = 0.012  # [m]
-mortar_layers = 2
-mortar_density = 19.0  # [kN/m3]
+MORTAR_THICKNESS = 0.012  # [m]
+MORTAR_LAYERS = 2
+MORTAR_DENSITY = 19.0  # [kN/m3]
 
 # vertical area load (approximated self-weight) [kN/m2]
-brick_hollow_pz = brick_hollow_density * brick_hollow_thickness * brick_hollow_layers
-brick_solid_pz = brick_solid_density * brick_solid_thickness * brick_solid_layers
-mortar_pz = mortar_density * mortar_thickness * mortar_layers
-pz = brick_hollow_pz + brick_solid_pz + mortar_pz
+BRICK_HOLLOW_PZ = BRICK_HOLLOW_DENSITY * BRICK_HOLLOW_THICKNESS * BRICK_HOLLOW_LAYERS
+BRICK_SOLID_PZ = BRICK_SOLID_DENSITY * BRICK_SOLID_THICKNESS * BRICK_SOLID_LAYERS
+MORTAR_PZ = MORTAR_DENSITY * MORTAR_THICKNESS * MORTAR_LAYERS
+PZ = BRICK_HOLLOW_PZ + BRICK_SOLID_PZ + MORTAR_PZ
 
-print(f"Area load: {pz:.2f} [kN/m2] (Brick hollow:  {brick_hollow_pz:.2f} [kN/m2]\tBrick solid:  {brick_solid_pz:.2f} [kN/m2]\tMortar {mortar_pz:.2f} [kN/m2])")
+print(f"Area load: {PZ:.2f} [kN/m2] (Brick hollow:  {BRICK_HOLLOW_PZ:.2f} [kN/m2]\tBrick solid:  {BRICK_SOLID_PZ:.2f} [kN/m2]\tMortar {MORTAR_PZ:.2f} [kN/m2])")
 
-ztol = 0.2
+ZTOL = 0.2
 
 # optimization
-qmin, qmax = -20.0, -0.0  # min and max force densities
+QMIN, QMAX = -20.0, -0.0  # min and max force densities
 optimizer = LBFGSB   # the optimization algorithm
 error = SquaredError
-maxiter = 10000  # optimizer maximum iterations
-tol = 1e-6  # optimizer tolerance
+MAXITER = 10000  # optimizer maximum iterations
+TOL = 1e-6  # optimizer tolerance
 
 # point goal weights
-w_xy = 1.0
-w_z = 1.0
+W_XY = 1.0
+W_Z = 1.0
 
 # ==========================================================================
 # Import target mesh
@@ -81,7 +81,7 @@ network = FDNetwork.from_json(FILE_IN)
 
 for node in network.nodes():
     vertex_area = mesh.vertex_area(node)
-    network.node_load(node, load=[0.0, 0.0, vertex_area * pz * -1.0])
+    network.node_load(node, load=[0.0, 0.0, vertex_area * PZ * -1.0])
 
 # ==========================================================================
 # Add bracing edges
@@ -116,7 +116,7 @@ for fkey in mesh.faces():
 
 parameters = []
 for edge in network.edges():
-    parameter = EdgeForceDensityParameter(edge, qmin, qmax)
+    parameter = EdgeForceDensityParameter(edge, QMIN, QMAX)
     parameters.append(parameter)
 
 # spine_nodes = []
@@ -162,8 +162,8 @@ network = constrained_fdm(network,
                           optimizer=optimizer(),
                           loss=loss,
                           parameters=parameters,
-                          maxiter=maxiter,
-                          tol=tol)
+                          maxiter=MAXITER,
+                          tol=TOL)
 
 # ==========================================================================
 # Delete edges at the supports
@@ -183,7 +183,7 @@ network = constrained_fdm(network,
 # Export JSON
 # ==========================================================================
 
-if export:
+if EXPORT:
     filepath = os.path.join(DATA, "tripod_network_bestfit_subd_3d.json")
     network.to_json(filepath)
     for vkey in mesh.vertices():
@@ -197,10 +197,10 @@ if export:
 # Hausdorff distance
 # ==========================================================================
 
-U = np.array([network0.node_coordinates(node) for node in network0.nodes()])
-V = np.array([network.node_coordinates(node) for node in network.nodes()])
-directed_u = directed_hausdorff(U, V)[0]
-directed_v = directed_hausdorff(V, U)[0]
+u = np.array([network0.node_coordinates(node) for node in network0.nodes()])
+v = np.array([network.node_coordinates(node) for node in network.nodes()])
+directed_u = directed_hausdorff(u, v)[0]
+directed_v = directed_hausdorff(v, u)[0]
 hausdorff = max(directed_u, directed_v)
 
 print(f"Hausdorff distances: U: {directed_u:.2f}\tV: {directed_v:.2f}\tUV: {round(hausdorff, 2)}")
@@ -215,7 +215,7 @@ network.print_stats()
 # Visualization
 # ==========================================================================
 
-if view:
+if VIEW:
     viewer = Viewer(width=1600, height=900, show_grid=False)
 
     viewer.config.renderer.backgroundcolor = Color(0.1, 0.1, 0.1)  # change background to black

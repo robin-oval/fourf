@@ -45,87 +45,87 @@ from fourf.support import polyedge_types
 # ==========================================================================
 
 # brick hollow properties
-brick_hollow_thickness = 0.025  # [m]
-brick_hollow_layers = 2  # [-]
-brick_hollow_density = 11.0  # [kN/m3]
+BRICK_HOLLOW_THICKNESS = 0.025  # [m]
+BRICK_HOLLOW_LAYERS = 2  # [-]
+BRICK_HOLLOW_DENSITY = 11.0  # [kN/m3]
 
 # brick solid properties
-brick_solid_thickness = 0.04  # [m]
-brick_solid_layers = 1  # [-]
-brick_solid_density = 18.0  # [kN/m3]
+BRICK_SOLID_THICKNESS = 0.04  # [m]
+BRICK_SOLID_LAYERS = 1  # [-]
+BRICK_SOLID_DENSITY = 18.0  # [kN/m3]
 
 # white mortar properties
-mortar_thickness = 0.012  # [m]
-mortar_layers = 2
-mortar_density = 19.0  # [kN/m3]
+MORTAR_THICKNESS = 0.012  # [m]
+MORTAR_LAYERS = 2
+MORTAR_DENSITY = 19.0  # [kN/m3]
 
 # vertical area load (approximated self-weight) [kN/m2]
-brick_hollow_pz = brick_hollow_density * brick_hollow_thickness * brick_hollow_layers
-brick_solid_pz = brick_solid_density * brick_solid_thickness * brick_solid_layers
-mortar_pz = mortar_density * mortar_thickness * mortar_layers
-pz = brick_hollow_pz + brick_solid_pz + mortar_pz
+BRICK_HOLLOW_PZ = BRICK_HOLLOW_DENSITY * BRICK_HOLLOW_THICKNESS * BRICK_HOLLOW_LAYERS
+BRICK_SOLID_PZ = BRICK_SOLID_DENSITY * BRICK_SOLID_THICKNESS * BRICK_SOLID_LAYERS
+MORTAR_PZ = MORTAR_DENSITY * MORTAR_THICKNESS * MORTAR_LAYERS
+PZ = BRICK_HOLLOW_PZ + BRICK_SOLID_PZ + MORTAR_PZ
 
-print(f"Area load: {pz:.2f} [kN/m2] (Brick hollow:  {brick_hollow_pz:.2f} [kN/m2]\tBrick solid:  {brick_solid_pz:.2f} [kN/m2]\tMortar {mortar_pz:.2f} [kN/m2])")
+print(f"Area load: {PZ:.2f} [kN/m2] (Brick hollow:  {BRICK_HOLLOW_PZ:.2f} [kN/m2]\tBrick solid:  {BRICK_SOLID_PZ:.2f} [kN/m2]\tMortar {MORTAR_PZ:.2f} [kN/m2])")
 
 # controls
-export = False
-view = True
+EXPORT = False
+VIEW = True
 
 # spine parameters
-freeze_spine = True  # add supports to the nodes of the spine
-update_loads = True  # recompute node loads at every assembly step based on vertex area of form-found mesh
-fofin_last = False  # form-finding last generated network with updated loads
-bestfit_last = False  # approximate shape with updated node loads
+FREEZE_SPINE = True  # add supports to the nodes of the spine
+UPDATE_LOADS = True  # recompute node loads at every assembly step based on vertex area of form-found mesh
+FOFIN_LAST = False  # form-finding last generated network with updated loads
+BESTFIT_LAST = False  # approximate shape with updated node loads
 
 # sequential form finding
-max_step_sequential = 5  # 5
-max_step_sequential_short = 3  # 3
+MAX_STEP_SEQUENTIAL = 5  # 5
+MAX_STEP_SEQUENTIAL_SHORT = 3  # 3
 
 # angle bounds
-l_start, l_end, l_exp = radians(45), radians(15), 1.0  # long spans, angle bounds and variation exponent [-]
-s_start, s_end, s_exp = radians(30), radians(15), 1.0  # short spans, angle bounds and variation exponent [-]
+L_START, L_END, L_EXP = radians(45), radians(15), 1.0  # long spans, angle bounds and variation exponent [-]
+S_START, S_END, S_EXP = radians(30), radians(15), 1.0  # short spans, angle bounds and variation exponent [-]
 
 # constrained form-finding
 opt = LBFGSB  # optimization solver
-qmin, qmax = -15.0, -1e-1  # bounds on force densities [kN/m]
-maxiter = 20000  # maximum number of iterations
-tol = 1e-9  # 1e-9  optimization tolerance
-parametrize_z_spine = True  # add z coordinate of spine supports as optimization parameters
-ztol = 0.05  # 0.1
-alpha = 1e-2  # 1e-2, 5e-3  alpha coefficient for L2 regularizer
+QMIN, QMAX = -15.0, -1e-1  # bounds on force densities [kN/m]
+MAXITER = 20000  # maximum number of iterations
+TOL = 1e-9  # 1e-9  optimization tolerance
+PARAMETRIZE_Z_SPINE = True  # add z coordinate of spine supports as optimization parameters
+ZTOL = 0.05  # 0.1
+ALPHA = 1e-2  # 1e-2, 5e-3  alpha coefficient for L2 regularizer
 
 # best-fit past nodes
-add_node_bestfit_goal = True
-weight_node_bestfit_goal = 5.0
+ADD_NODE_BESTFIT_GOAL = True
+WEIGHT_NODE_BESTFIT_GOAL = 5.0
 
 # keep horizontal projection fixed
-add_node_xy_goal = True
-weight_node_xy_goal = 3.0  # 3.
+ADD_NODE_XY_GOAL = True
+WEIGHT_NODE_XY_GOAL = 3.0  # 3.
 
 # profile edges direction goal
-add_edge_direction_profile_goal = True
-weight_edge_direction_profile_goal = 10.0  # 5.0
+ADD_EDGE_DIRECTION_PROFILE_GOAL = True
+WEIGHT_EDGE_DIRECTION_PROFILE_GOAL = 10.0  # 5.0
 
 # equalize length of edges perpendicular to the spine
-add_edge1_length_equal_goal = True
-weight_edge1_length_equal_goal = 1.0
+ADD_EDGE1_LENGTH_EQUAL_GOAL = True
+WEIGHT_EDGE1_LENGTH_EQUAL_GOAL = 1.0
 
 # equalize length of edges parallel to the spine
-add_edge0_length_equal_goal = True
-weight_edge0_length_equal_goal = 0.2
+ADD_EDGE0_LENGTH_EQUAL_GOAL = True
+WEIGHT_EDGE0_LENGTH_EQUAL_GOAL = 0.2
 
 # edge target length goal
-add_edge_length_profile_goal = False
-weight_edge_length_profile_goal = 1.0
-edge_length_factor = 1.0
+ADD_EDGE_LENGTH_PROFILE_GOAL = False
+WEIGHT_EDGE_LENGTH_PROFILE_GOAL = 1.0
+EDGE_LENGTH_FACTOR = 1.0
 
 # reduce reaction forces at the spine
-add_node_spine_reaction_goal = True
-weight_node_spine_reaction_goal = 15.  # 5
+ADD_NODE_SPINE_REACTION_GOAL = True
+WEIGHT_NODE_SPINE_REACTION_GOAL = 15.  # 5
 
 # spine nodes no torsion goal
-add_node_spine_notorsion_goal = True
-weight_node_spine_notorsion_goal = 1.0
+ADD_NODE_SPINE_NOTORSION_GOAL = True
+WEIGHT_NODE_SPINE_NOTORSION_GOAL = 1.0
 
 # ==========================================================================
 # Import datastructures
@@ -273,13 +273,13 @@ pkey2type = polyedge_types(mesh, supported_pkeys, dual=True)
 pkey2step = quadmesh_polyedge_assembly_sequence(mesh, pkey2type)
 vkey2step = {vkey: step for pkey, step in pkey2step.items() for vkey in mesh.polyedge_vertices(pkey) if step is not None and step >= 0}
 steps = set([step for step in pkey2step.values() if step is not None])
-min_step, max_step = int(min(steps)), int(max(steps))
+MIN_STEP, MAX_STEP = int(min(steps)), int(max(steps))
 
 edge2step = {}
 for u, v in mesh.edges():
     edge2step[tuple(sorted((u, v)))] = max([vkey2step[u], vkey2step[v]])
 
-step2edges = {step: [] for step in range(min_step, max_step + 1)}
+step2edges = {step: [] for step in range(MIN_STEP, MAX_STEP + 1)}
 for u, v in mesh.edges():
     step = max([vkey2step[u], vkey2step[v]])
     step2edges[step].append((u, v))
@@ -320,7 +320,7 @@ for pkey, polyedge in mesh.polyedges(True):
 # update loads on 2d mesh
 for node in network.nodes():
     vertex_area = mesh.vertex_area(node)
-    network.node_load(node, load=[0.0, 0.0, vertex_area * pz * -1.0])
+    network.node_load(node, load=[0.0, 0.0, vertex_area * PZ * -1.0])
 
 # make copies
 network_base = network.copy()
@@ -348,7 +348,7 @@ for edge in network.edges():
 # Freeze spine nodes in the air
 # ==========================================================================
 
-if freeze_spine:
+if FREEZE_SPINE:
     print("\nFreezing spine in the air!")
     for node in spine_nodes:
         network.node_support(node)
@@ -360,12 +360,12 @@ if freeze_spine:
 networks = {}
 nodes_xyz_history = {}
 
-for step in range(1, max_step_sequential + 1):
+for step in range(1, MAX_STEP_SEQUENTIAL + 1):
 
     print(f"\n***Step: {step}***")
 
     # TODO: update loads
-    if update_loads:
+    if UPDATE_LOADS:
         cycles = network.find_cycles()
         vertices = {vkey: network.node_coordinates(vkey) for vkey in network.nodes()}
         _mesh = Mesh.from_vertices_and_faces(vertices, cycles)
@@ -375,7 +375,7 @@ for step in range(1, max_step_sequential + 1):
         print("Updating loads on network from recomputed mesh")
         for node in network.nodes():
             vertex_area = _mesh.vertex_area(node)
-            network.node_load(node, load=[0.0, 0.0, vertex_area * pz * -1.0])
+            network.node_load(node, load=[0.0, 0.0, vertex_area * PZ * -1.0])
 
     # add edges
     nodes_step = set()
@@ -386,7 +386,7 @@ for step in range(1, max_step_sequential + 1):
                 continue
             # stop adding edges in short span if condition is fulfilled
             if edge in edges_span_short or (edge[1], edge[0]) in edges_span_short:
-                if step > max_step_sequential_short:
+                if step > MAX_STEP_SEQUENTIAL_SHORT:
                     continue
             for node in edge:
                 # skip node if it already exists
@@ -419,11 +419,11 @@ for step in range(1, max_step_sequential + 1):
 # Angle of the assembly step
 # ==========================================================================
 
-    angle_long = l_start + (l_end - l_start) * ((step - 1) / (max_step - 1)) ** l_exp
+    angle_long = L_START + (L_END - L_START) * ((step - 1) / (MAX_STEP - 1)) ** L_EXP
     print(f"Angle long span: {degrees(angle_long):.2f}")
 
-    if step <= max_step_sequential_short:
-        angle_short = s_start + (s_end - s_start) * ((step - 1) / (max_step - 3)) ** s_exp
+    if step <= MAX_STEP_SEQUENTIAL_SHORT:
+        angle_short = S_START + (S_END - S_START) * ((step - 1) / (MAX_STEP - 3)) ** S_EXP
         print(f"Angle short span: {degrees(angle_short):.2f}")
 
 # ==========================================================================
@@ -433,16 +433,16 @@ for step in range(1, max_step_sequential + 1):
     parameters = []
 
     for edge in network.edges():
-        parameter = EdgeForceDensityParameter(edge, qmin, qmax)
+        parameter = EdgeForceDensityParameter(edge, QMIN, QMAX)
         parameters.append(parameter)
 
-    if parametrize_z_spine and freeze_spine:
+    if PARAMETRIZE_Z_SPINE and FREEZE_SPINE:
         print("Adding z coordinate of spine supports as optimization parameters...")
         for node in spine_nodes:
             if node in supported_vkeys:
                 continue
             z = network.node_attribute(node, "z")
-            parameter = NodeSupportZParameter(node, z - ztol, z + ztol)
+            parameter = NodeSupportZParameter(node, z - ZTOL, z + ZTOL)
             parameters.append(parameter)
 
 # ==========================================================================
@@ -454,12 +454,12 @@ for step in range(1, max_step_sequential + 1):
     print()
 
     # maintain horizontal projection
-    if add_node_xy_goal:
+    if ADD_NODE_XY_GOAL:
         goals_xy = []
         for node in network.nodes_free():
             x, y, z = network_base.node_coordinates(node)
             for goal, xy in zip((NodeXCoordinateGoal, NodeYCoordinateGoal), (x, y)):
-                goal = goal(node, xy, weight_node_xy_goal)
+                goal = goal(node, xy, WEIGHT_NODE_XY_GOAL)
                 goals_xy.append(goal)
         print(f"{int(len(goals_xy) / 2)} NodeXCoordinateGoal")
         print(f"{int(len(goals_xy) / 2)} NodeYCoordinateGoal")
@@ -467,13 +467,13 @@ for step in range(1, max_step_sequential + 1):
         goals.extend(goals_xy)
 
     # best-fit history
-    if add_node_bestfit_goal:
+    if ADD_NODE_BESTFIT_GOAL:
         goals_bestfit = []
         for node in network.nodes_free():  # NOTE: nodes added at all previous steps
             if node in nodes_step:
                 continue
             xyz = network.node_coordinates(node)
-            goal = NodePointGoal(node, xyz, weight_node_bestfit_goal)
+            goal = NodePointGoal(node, xyz, WEIGHT_NODE_BESTFIT_GOAL)
             goals_bestfit.append(goal)
         print(f"{len(goals_bestfit)} NodeBestfitGoal")
 
@@ -482,7 +482,7 @@ for step in range(1, max_step_sequential + 1):
     # edge direction goal
     profile_lines = []
     goals_edge_direction = []
-    if add_edge_direction_profile_goal:
+    if ADD_EDGE_DIRECTION_PROFILE_GOAL:
         for edge in profile_edges:
             # take edge only if it belongs to the current assembly step
             edge_step = edge2step.get(edge, edge2step.get((edge[1], edge[0])))
@@ -490,13 +490,13 @@ for step in range(1, max_step_sequential + 1):
                 continue
 
             if edge in edges_span_short or (edge[1], edge[0]) in edges_span_short:
-                if edge_step > max_step_sequential_short:
+                if edge_step > MAX_STEP_SEQUENTIAL_SHORT:
                     continue
 
-            angle = l_start + (l_end - l_start) * ((edge_step - 1) / (max_step - 1)) ** l_exp
+            angle = L_START + (L_END - L_START) * ((edge_step - 1) / (MAX_STEP - 1)) ** L_EXP
 
             if edge in profile_edges_span_short:
-                angle = s_start + (s_end - s_start) * ((edge_step - 1) / (max_step - 3)) ** s_exp
+                angle = S_START + (S_END - S_START) * ((edge_step - 1) / (MAX_STEP - 3)) ** S_EXP
 
             u, v = edge
             factor = 1.0
@@ -525,7 +525,7 @@ for step in range(1, max_step_sequential + 1):
         goals.extend(goals_edge_direction)
 
     # equalize length of edges parallel to the spine
-    if add_edge0_length_equal_goal:
+    if ADD_EDGE0_LENGTH_EQUAL_GOAL:
         goals_edge0_length_equal = []
         _edges = []
         for edge in edges0:
@@ -537,7 +537,7 @@ for step in range(1, max_step_sequential + 1):
                 continue
 
             if edge in edges_span_short or (edge[1], edge[0]) in edges_span_short:
-                if edge_step > max_step_sequential_short:
+                if edge_step > MAX_STEP_SEQUENTIAL_SHORT:
                     continue
 
             u, v = edge
@@ -546,14 +546,14 @@ for step in range(1, max_step_sequential + 1):
             _edges.append((u, v))
 
         if len(_edges) > 0:
-            goal = EdgesLengthEqualGoal(_edges, weight=weight_edge0_length_equal_goal)
+            goal = EdgesLengthEqualGoal(_edges, weight=WEIGHT_EDGE0_LENGTH_EQUAL_GOAL)
             goals_edge0_length_equal.append(goal)
 
         print(f"{len(goals_edge0_length_equal)} Edges0EqualLengthGoal")
         goals.extend(goals_edge0_length_equal)
 
     # equalize length of edges perpendicular to the spine
-    if add_edge1_length_equal_goal:
+    if ADD_EDGE1_LENGTH_EQUAL_GOAL:
         goals_edge1_length_equal = []
         _edges = []
         for edges in (edges1, profile_edges):
@@ -563,7 +563,7 @@ for step in range(1, max_step_sequential + 1):
                     continue
 
                 if edge in edges_span_short or (edge[1], edge[0]) in edges_span_short:
-                    if step > max_step_sequential_short:
+                    if step > MAX_STEP_SEQUENTIAL_SHORT:
                         continue
 
                 u, v = edge
@@ -572,26 +572,26 @@ for step in range(1, max_step_sequential + 1):
                 _edges.append((u, v))
 
         if len(_edges) > 0:
-            goal = EdgesLengthEqualGoal(_edges, weight=weight_edge1_length_equal_goal)
+            goal = EdgesLengthEqualGoal(_edges, weight=WEIGHT_EDGE1_LENGTH_EQUAL_GOAL)
             goals_edge1_length_equal.append(goal)
 
         print(f"{len(goals_edge1_length_equal)} Edges1EqualLengthGoal")
         goals.extend(goals_edge1_length_equal)
 
     # reduce reaction forces at spine nodes
-    if freeze_spine and add_node_spine_reaction_goal:
+    if FREEZE_SPINE and ADD_NODE_SPINE_REACTION_GOAL:
         goals_spine_reactions = []
         for node in spine_nodes:
             if node in supported_vkeys:
                 continue
-            goal = NodeResidualForceGoal(node, 0.0, weight_node_spine_reaction_goal)
+            goal = NodeResidualForceGoal(node, 0.0, WEIGHT_NODE_SPINE_REACTION_GOAL)
             goals_spine_reactions.append(goal)
 
         print(f"{len(goals_spine_reactions)} NodeSpineReactionGoal")
         goals.extend(goals_spine_reactions)
 
     # spine nodes no torsion goal
-    if add_node_spine_notorsion_goal:
+    if ADD_NODE_SPINE_NOTORSION_GOAL:
         goals_nodes_spine_notorsion = []
         for strip in spine_strip_edges:
             for u, v in strip:
@@ -601,7 +601,7 @@ for step in range(1, max_step_sequential + 1):
                     u, v = v, u
                 edge = (u, v)
                 vector = network_spine.edge_vector((u, v))
-                goal = EdgeDirectionGoal(edge, vector, weight_node_spine_notorsion_goal)
+                goal = EdgeDirectionGoal(edge, vector, WEIGHT_NODE_SPINE_NOTORSION_GOAL)
                 goals_nodes_spine_notorsion.append(goal)
 
         print(f"{len(goals_nodes_spine_notorsion)} NodesSpineNoTorsionGoal")
@@ -611,7 +611,7 @@ for step in range(1, max_step_sequential + 1):
 # Loss function
 # ==========================================================================
 
-    loss = Loss(SquaredError(goals), L2Regularizer(alpha))
+    loss = Loss(SquaredError(goals), L2Regularizer(ALPHA))
 
 # ==========================================================================
 # Constrained form-finding
@@ -621,8 +621,8 @@ for step in range(1, max_step_sequential + 1):
                               optimizer=opt(),
                               loss=loss,
                               parameters=parameters,
-                              maxiter=maxiter,
-                              tol=tol,
+                              maxiter=MAXITER,
+                              tol=TOL,
                               callback=None)
 
     # print out network statistics
@@ -639,7 +639,7 @@ for step in range(1, max_step_sequential + 1):
 # Export assembly step
 # ==========================================================================
 
-    if export:
+    if EXPORT:
         print("\nExporting assembly step networks...")
         print("Deleting supported edges...")
         print("Zeroing out loads on supported spine nodes...")
@@ -693,29 +693,29 @@ for vkey in mesh.vertices():
 # Update loads
 # ==========================================================================
 
-if fofin_last or bestfit_last:
+if FOFIN_LAST or BESTFIT_LAST:
     print("Updating loads on network from recomputed mesh")
     for node in network.nodes():
         vertex_area = mesh.vertex_area(node)
-        network.node_load(node, load=[0.0, 0.0, vertex_area * pz * -1.0])
+        network.node_load(node, load=[0.0, 0.0, vertex_area * PZ * -1.0])
 
 # ==========================================================================
 # Update loads
 # ==========================================================================
 
-if fofin_last:
+if FOFIN_LAST:
     network = fdm(network)
 
 # ==========================================================================
 # Optimization parameters
 # ==========================================================================
 
-if bestfit_last:
+if BESTFIT_LAST:
 
     parameters = []
 
     for edge in network.edges():
-        parameter = EdgeForceDensityParameter(edge, qmin, qmax)
+        parameter = EdgeForceDensityParameter(edge, QMIN, QMAX)
         parameters.append(parameter)
 
 # ==========================================================================
@@ -746,7 +746,7 @@ if bestfit_last:
                               optimizer=opt(),
                               loss=loss,
                               parameters=parameters,
-                              maxiter=maxiter,
+                              maxiter=MAXITER,
                               tol=1e-9,
                               callback=None)
 
@@ -757,7 +757,7 @@ if bestfit_last:
 # Export
 # ==========================================================================
 
-if export:
+if EXPORT:
     for name, datastruct in {"network": network, "mesh": mesh}.items():
 
         filepath = os.path.join(DATA, f"tripod_{name}_dual_3d.json")
@@ -783,7 +783,7 @@ if export:
 # Visualization
 # ==========================================================================
 
-if view:
+if VIEW:
 
     viewer = Viewer(width=1600, height=900, show_grid=False)
 

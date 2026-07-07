@@ -29,44 +29,44 @@ from fourf.support import polyedge_types
 # ==========================================================================
 
 # point load
-uniform_load = False
-point_load = 0.1
+UNIFORM_LOAD = False
+POINT_LOAD = 0.1
 
 # brick hollow properties
-brick_hollow_thickness = 0.025  # [m]
-brick_hollow_layers = 2  # [-]
-brick_hollow_density = 11.0  # [kN/m3]
+BRICK_HOLLOW_THICKNESS = 0.025  # [m]
+BRICK_HOLLOW_LAYERS = 2  # [-]
+BRICK_HOLLOW_DENSITY = 11.0  # [kN/m3]
 
 # brick solid properties
-brick_solid_thickness = 0.04  # [m]
-brick_solid_layers = 1  # [-]
-brick_solid_density = 18.0  # [kN/m3]
+BRICK_SOLID_THICKNESS = 0.04  # [m]
+BRICK_SOLID_LAYERS = 1  # [-]
+BRICK_SOLID_DENSITY = 18.0  # [kN/m3]
 
 # white mortar properties
-mortar_thickness = 0.012  # [m]
-mortar_layers = 2
-mortar_density = 20.0  # [kN/m3]
+MORTAR_THICKNESS = 0.012  # [m]
+MORTAR_LAYERS = 2
+MORTAR_DENSITY = 20.0  # [kN/m3]
 
 # vertical area load (approximated self-weight) [kN/m2]
-brick_hollow_pz = brick_hollow_density * brick_hollow_thickness * brick_hollow_layers
-brick_solid_pz = brick_solid_density * brick_solid_thickness * brick_solid_layers
-mortar_pz = mortar_density * mortar_thickness * mortar_layers
-pz = brick_hollow_pz + brick_solid_pz + mortar_pz
+BRICK_HOLLOW_PZ = BRICK_HOLLOW_DENSITY * BRICK_HOLLOW_THICKNESS * BRICK_HOLLOW_LAYERS
+BRICK_SOLID_PZ = BRICK_SOLID_DENSITY * BRICK_SOLID_THICKNESS * BRICK_SOLID_LAYERS
+MORTAR_PZ = MORTAR_DENSITY * MORTAR_THICKNESS * MORTAR_LAYERS
+PZ = BRICK_HOLLOW_PZ + BRICK_SOLID_PZ + MORTAR_PZ
 
-print(f"Area load: {pz:.2f} [kN/m2] (Brick hollow:  {brick_hollow_pz:.2f} [kN/m2]\tBrick solid:  {brick_solid_pz:.2f} [kN/m2]\tMortar {mortar_pz:.2f} [kN/m2])")
+print(f"Area load: {PZ:.2f} [kN/m2] (Brick hollow:  {BRICK_HOLLOW_PZ:.2f} [kN/m2]\tBrick solid:  {BRICK_SOLID_PZ:.2f} [kN/m2]\tMortar {MORTAR_PZ:.2f} [kN/m2])")
 
 # spine description
-spine_height = 2.30  # [m]
+SPINE_HEIGHT = 2.30  # [m]
 
 # optimization
 opt = SLSQP  # optimization solver
-qmin, qmax = -10.0, 0.0  # bounds on force densities [kN/m]
-maxiter = 5000  # maximum number of iterations
-tol = 1e-6  # optimization tolerance
+QMIN, QMAX = -10.0, 0.0  # bounds on force densities [kN/m]
+MAXITER = 5000  # maximum number of iterations
+TOL = 1e-6  # optimization tolerance
 
 # controls
-view = True
-export = False
+VIEW = True
+EXPORT = False
 
 # ==========================================================================
 # Import datastructures
@@ -195,13 +195,13 @@ pkey2type = polyedge_types(mesh, supported_pkeys, dual=True)
 pkey2step = quadmesh_polyedge_assembly_sequence(mesh, pkey2type)
 vkey2step = {vkey: step for pkey, step in pkey2step.items() for vkey in mesh.polyedge_vertices(pkey) if step is not None}
 steps = set([step for step in pkey2step.values() if step is not None])
-min_step, max_step = int(min(steps)), int(max(steps))
+MIN_STEP, MAX_STEP = int(min(steps)), int(max(steps))
 
 edge2step = {}
 for u, v in mesh.edges():
     edge2step[tuple(sorted((u, v)))] = max([vkey2step[u], vkey2step[v]])
 
-step2edges = {step: [] for step in range(min_step, max_step + 1)}
+step2edges = {step: [] for step in range(MIN_STEP, MAX_STEP + 1)}
 for u, v in mesh.edges():
     step = max([vkey2step[u], vkey2step[v]])
     step2edges[step].append((u, v))
@@ -220,9 +220,9 @@ edges1 = [edge for pkey in mesh.polyedges() for edge in mesh.polyedge_edges(pkey
 
 for node in network.nodes():
     vertex_area = mesh.vertex_area(node)
-    load = vertex_area * pz * -1.0
-    if uniform_load:
-        load = point_load * -1.0
+    load = vertex_area * PZ * -1.0
+    if UNIFORM_LOAD:
+        load = POINT_LOAD * -1.0
     network.node_load(node, load=[0.0, 0.0, load])
 
 network0 = network.copy()
@@ -297,7 +297,7 @@ for node in network_spine.nodes_free():
     for xy, goal in zip((x, y), (NodeXCoordinateGoal, NodeYCoordinateGoal)):
         goals.append(goal(node, target=xy, weight=10.0))
 
-    constraint = NodeZCoordinateConstraint(node, 0.0, spine_height)
+    constraint = NodeZCoordinateConstraint(node, 0.0, SPINE_HEIGHT)
     constraints.append(constraint)
 
 for strip in spine_strip_edges:
@@ -317,7 +317,7 @@ network_spine = constrained_fdm(network_spine,
                                 optimizer=opt(),
                                 loss=loss,
                                 parameters=parameters,
-                                maxiter=maxiter,
+                                maxiter=MAXITER,
                                 constraints=constraints,
                                 tol=1e-9)
 
@@ -337,7 +337,7 @@ mesh.delete_face(0)
 # Export
 # ==========================================================================
 
-if export:
+if EXPORT:
 
     print("Setting load y component back to 0.0 for export...")
     ns = network_spine.copy()
@@ -371,7 +371,7 @@ if export:
 # Visualization
 # ==========================================================================
 
-if view:
+if VIEW:
 
     viewer = Viewer(width=1600, height=900, show_grid=False)
     viewer.config.renderer.backgroundcolor = Color(0.1, 0.1, 0.1)  # change background to black
