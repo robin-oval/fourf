@@ -7,12 +7,13 @@ import numpy as np
 
 # compas
 from compas.colors import Color
+from compas.datastructures import Network
 from compas.geometry import Line
 from compas.geometry import add_vectors
 from compas.geometry import dot_vectors
 from compas.geometry import normalize_vector
 from compas.geometry import scale_vector
-from compas.utilities import pairwise
+from compas.itertools import pairwise
 from compas_quad.coloring import quad_mesh_polyedge_2_coloring
 
 # quadness
@@ -141,7 +142,7 @@ mesh.collect_polyedges()
 
 bdrypkey2length = {}
 for pkey, polyedge in mesh.polyedges(data=True):
-    if mesh.is_edge_on_boundary(polyedge[0], polyedge[1]):
+    if mesh.is_edge_on_boundary((polyedge[0], polyedge[1])):
         bdrypkey2length[pkey] = mesh.polyedge_length(polyedge)
 avrg_length = sum(bdrypkey2length.values()) / len(bdrypkey2length)
 supported_pkeys = set([pkey for pkey, length in bdrypkey2length.items() if length < avrg_length])
@@ -233,7 +234,7 @@ for strip in profile_strips:
     profile_polyedges_from_strips.append(polyedges)
 
     test_edge = polyedges[0][:2]
-    vr = normalize_vector(mesh.edge_vector(*test_edge))
+    vr = normalize_vector(mesh.edge_vector(test_edge))
     dot = dot_vectors(vr, [1., 0., 0.])
     if fabs(1.0 - dot) < 0.1:
         profile_span_short_polyedges.extend(polyedges)
@@ -425,7 +426,7 @@ for step in range(start_step, max_step_sequential + 1):
 
     goals_length = []
     for edge in network.edges():
-        length = network0.edge_length(*edge)
+        length = network0.edge_length(edge)
         goals_length.append(EdgeLengthGoal(edge, target=length))
 
 # ==========================================================================
@@ -494,27 +495,26 @@ for step in range(start_step, max_step_sequential + 1):
         print("\nViewing")
         viewer = Viewer(width=1600, height=900, show_grid=False)
 
-        viewer.view.color = (0.1, 0.1, 0.1, 1)  # change background to dark gray
+        viewer.config.renderer.backgroundcolor = Color(0.1, 0.1, 0.1)  # change background to dark gray
 
         # best-fit network
         viewer.add(network,
                    edgewidth=(0.001, 0.05),
-                   edgecolor="force",
+                   edgecolor="fd",
                    show_loads=True,
                    loadscale=2.0)
 
         # target network
-        viewer.add(network0,
-                   as_wireframe=True,
+        viewer.add(network0.copy(cls=Network),
                    show_points=False,
                    linewidth=1.0,
-                   color=Color.white().darkened())
+                   edgecolor=Color.white().darkened())
 
         # draw lines between best-fit and target networks
         for node in network.nodes():
             pt = network.node_coordinates(node)
             line = Line(pt, network0.node_coordinates(node))
-            viewer.add(line, color=Color.grey())
+            viewer.add(line, linecolor=Color.grey())
 
         # show le crème
         viewer.show()

@@ -5,15 +5,12 @@ from compas.colors import Color
 from compas.colors import ColorMap
 from compas.datastructures import Mesh
 from compas.datastructures import Network
-from compas.datastructures import mesh_transformed
-from compas.datastructures import mesh_weld
-from compas.datastructures import network_find_cycles
 from compas.geometry import Line
 from compas.geometry import Transformation
 from compas.geometry import dot_vectors
 from compas.geometry import normalize_vector
-from compas.utilities import geometric_key_xy
-from compas.utilities import pairwise
+from compas.itertools import pairwise
+from compas.tolerance import TOL
 from compas_quad.datastructures import QuadMesh
 from jax_fdm.datastructures import FDNetwork
 from jax_fdm.visualization import Plotter
@@ -55,7 +52,7 @@ network_final = FDNetwork.from_json(FILE_IN)
 # Create mesh for visualization
 # ==========================================================================
 
-cycles = network_find_cycles(network)[1:]
+cycles = network.find_cycles()[1:]
 vertices = {vkey: network.node_coordinates(vkey) for vkey in network.nodes()}
 mesh = QuadMesh.from_vertices_and_faces(vertices, cycles)
 
@@ -65,13 +62,13 @@ mesh = QuadMesh.from_vertices_and_faces(vertices, cycles)
 
 _network_2d = network.copy()
 _network_2d.nodes_attribute("z", 0.0)
-cycles = network_find_cycles(network)[:1]
+cycles = network.find_cycles()[:1]
 vertices = {vkey: _network_2d.node_coordinates(vkey) for vkey in _network_2d.nodes()}
 mesh_2d = Mesh.from_vertices_and_faces(vertices, cycles)
 
 network_spine_2d = network_spine.copy()
 network_spine_2d.nodes_attribute("z", 0.0)
-cycles = network_find_cycles(network_spine_2d)[:1]
+cycles = network_spine_2d.find_cycles()[:1]
 vertices = {vkey: network_spine_2d.node_coordinates(vkey) for vkey in network_spine_2d.nodes()}
 mesh_spine_2d = Mesh.from_vertices_and_faces(vertices, cycles)
 
@@ -96,7 +93,7 @@ for vertices in mesh.vertices_on_boundaries():
     if len(vertices) == 7:
         mesh.add_face(vertices[:-1])
 
-mesh = mesh_weld(mesh)
+mesh.weld()
 mesh.collect_polyedges()
 
 # ==========================================================================
@@ -105,7 +102,7 @@ mesh.collect_polyedges()
 
 bdrypkey2length = {}
 for pkey, polyedge in mesh.polyedges(data=True):
-    if mesh.is_edge_on_boundary(polyedge[0], polyedge[1]):
+    if mesh.is_edge_on_boundary((polyedge[0], polyedge[1])):
         bdrypkey2length[pkey] = mesh.polyedge_length(polyedge)
 avrg_length = sum(bdrypkey2length.values()) / len(bdrypkey2length)
 supported_pkeys = set([pkey for pkey, length in bdrypkey2length.items() if length < avrg_length])
@@ -157,7 +154,7 @@ for strip in profile_strips:
     profile_polyedges_from_strips.append(polyedges)
 
     test_edge = polyedges[0][:2]
-    vr = normalize_vector(mesh.edge_vector(*test_edge))
+    vr = normalize_vector(mesh.edge_vector(test_edge))
     dot = dot_vectors(vr, [1., 0., 0.])
     if fabs(1.0 - dot) < 0.1:
         profile_span_short_polyedges.extend(polyedges)
@@ -261,13 +258,13 @@ projection = viewer.view.camera.viewworld()
 T = Transformation(projection.tolist())
 
 if plot_shadow:
-    plotter.add(mesh_transformed(mesh_2d, T),
+    plotter.add(mesh_2d.transformed(T),
                 show_vertices=False,
                 show_edges=False,
                 facecolor={fkey: Color.grey().lightened(70) for fkey in mesh_2d.faces()})
 
 if plot_spine_projection:
-    plotter.add(mesh_transformed(mesh_spine_2d, T),
+    plotter.add(mesh_spine_2d.transformed(T),
                 show_vertices=False,
                 edgewidth=0.2,
                 show_faces=False,
@@ -275,7 +272,7 @@ if plot_spine_projection:
                 )
 
 if plot_mesh:
-    artist = plotter.add(mesh_transformed(mesh, T),
+    artist = plotter.add(mesh.transformed(T),
                         show_vertices=True,
                         vertexsize=vertexsize,
                         vertexcolor={vkey: Color.white() for vkey in mesh.vertices()},
@@ -286,10 +283,10 @@ if plot_mesh:
                         facecolor=facecolor)
 
 if plot_lines:
-    gkey_key = {geometric_key_xy(mesh.vertex_coordinates(vkey)): vkey for vkey in mesh.vertices()}
+    gkey_key = {TOL.geometric_key_xy(mesh.vertex_coordinates(vkey)): vkey for vkey in mesh.vertices()}
     for vkey in mesh_2d.vertices_on_boundary():
         pb = mesh_2d.vertex_coordinates(vkey)
-        pa = mesh.vertex_coordinates(gkey_key[geometric_key_xy(pb)])
+        pa = mesh.vertex_coordinates(gkey_key[TOL.geometric_key_xy(pb)])
         line = Line(pa, pb)
         plotter.add(line.transformed(T),
                     linewidth=0.1,

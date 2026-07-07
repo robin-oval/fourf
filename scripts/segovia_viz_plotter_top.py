@@ -3,11 +3,9 @@ from math import fabs
 
 from compas.colors import Color
 from compas.colors import ColorMap
-from compas.datastructures import mesh_weld
-from compas.datastructures import network_find_cycles
 from compas.geometry import dot_vectors
 from compas.geometry import normalize_vector
-from compas.utilities import pairwise
+from compas.itertools import pairwise
 from compas_quad.datastructures import QuadMesh
 from jax_fdm.datastructures import FDNetwork
 from jax_fdm.visualization import Plotter
@@ -45,7 +43,7 @@ network_2d.nodes_attribute("z", 0.0)
 # Create mesh for visualization
 # ==========================================================================
 
-cycles = network_find_cycles(network)[1:]
+cycles = network.find_cycles()[1:]
 vertices = {vkey: network.node_coordinates(vkey) for vkey in network.nodes()}
 mesh = QuadMesh.from_vertices_and_faces(vertices, cycles)
 
@@ -70,7 +68,7 @@ for vertices in mesh.vertices_on_boundaries():
     if len(vertices) == 7:
         mesh.add_face(vertices[:-1])
 
-mesh = mesh_weld(mesh)
+mesh.weld()
 mesh.collect_polyedges()
 
 # ==========================================================================
@@ -79,7 +77,7 @@ mesh.collect_polyedges()
 
 bdrypkey2length = {}
 for pkey, polyedge in mesh.polyedges(data=True):
-    if mesh.is_edge_on_boundary(polyedge[0], polyedge[1]):
+    if mesh.is_edge_on_boundary((polyedge[0], polyedge[1])):
         bdrypkey2length[pkey] = mesh.polyedge_length(polyedge)
 avrg_length = sum(bdrypkey2length.values()) / len(bdrypkey2length)
 supported_pkeys = set([pkey for pkey, length in bdrypkey2length.items() if length < avrg_length])
@@ -131,7 +129,7 @@ for strip in profile_strips:
     profile_polyedges_from_strips.append(polyedges)
 
     test_edge = polyedges[0][:2]
-    vr = normalize_vector(mesh.edge_vector(*test_edge))
+    vr = normalize_vector(mesh.edge_vector(test_edge))
     dot = dot_vectors(vr, [1., 0., 0.])
     if fabs(1.0 - dot) < 0.1:
         profile_span_short_polyedges.extend(polyedges)

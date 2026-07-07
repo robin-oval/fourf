@@ -1,10 +1,9 @@
 import os
 
+from compas.colors import Color
 from compas.datastructures import Mesh
 from compas.datastructures import Network
-from compas.datastructures import mesh_weld
-from compas.datastructures import network_find_cycles
-from compas.utilities import pairwise
+from compas.itertools import pairwise
 from compas_quad.coloring import quad_mesh_polyedge_2_coloring
 from compas_quad.datastructures import QuadMesh
 from jax_fdm.constraints import NodeZCoordinateConstraint
@@ -97,7 +96,7 @@ for vertices in mesh.vertices_on_boundaries():
     if len(vertices) == 7:
         mesh.add_face(vertices[:-1])
 
-mesh = mesh_weld(mesh)
+mesh.weld()
 mesh.collect_polyedges()
 
 # ==========================================================================
@@ -106,7 +105,7 @@ mesh.collect_polyedges()
 
 bdrypkey2length = {}
 for pkey, polyedge in mesh.polyedges(data=True):
-    if mesh.is_edge_on_boundary(polyedge[0], polyedge[1]):
+    if mesh.is_edge_on_boundary((polyedge[0], polyedge[1])):
         bdrypkey2length[pkey] = mesh.polyedge_length(polyedge)
 avrg_length = sum(bdrypkey2length.values()) / len(bdrypkey2length)
 supported_pkeys = set([pkey for pkey, length in bdrypkey2length.items() if length < avrg_length])
@@ -252,9 +251,9 @@ for node in spine_nodes:
 # add edges
 for strip in spine_strip_edges:
     for u, v in strip:
-        if network_spine.has_edge(u, v) or network_spine.has_edge(v, u):
+        if network_spine.has_edge((u, v)) or network_spine.has_edge((v, u)):
             continue
-        if not network.has_edge(u, v):
+        if not network.has_edge((u, v)):
             u, v = v, u
         edge = (u, v)
         network_spine.add_edge(u, v)
@@ -263,9 +262,9 @@ for strip in spine_strip_edges:
 
 for polyedge in spine_polyedges:
     for u, v in pairwise(polyedge):
-        if network_spine.has_edge(u, v) or network_spine.has_edge(v, u):
+        if network_spine.has_edge((u, v)) or network_spine.has_edge((v, u)):
             continue
-        if not network.has_edge(u, v):
+        if not network.has_edge((u, v)):
             u, v = v, u
         edge = (u, v)
         network_spine.add_edge(u, v)
@@ -303,10 +302,10 @@ for node in network_spine.nodes_free():
 
 for strip in spine_strip_edges:
     for u, v in strip:
-        if not network_spine.has_edge(u, v):
+        if not network_spine.has_edge((u, v)):
             u, v = v, u
         edge = (u, v)
-        vector = network_spine.edge_vector(u, v)
+        vector = network_spine.edge_vector((u, v))
         goal = EdgeDirectionGoal(edge, vector)
         goals.append(goal)
 
@@ -329,7 +328,7 @@ print(f"\n***Spine max height: {max(network_spine.nodes_attribute(name='z')):.2f
 # Generate mesh
 # ==========================================================================
 
-cycles = network_find_cycles(network_spine)
+cycles = network_spine.find_cycles()
 vertices = {vkey: network_spine.node_coordinates(vkey) for vkey in network_spine.nodes()}
 mesh = Mesh.from_vertices_and_faces(vertices, cycles)
 mesh.delete_face(0)
@@ -358,7 +357,7 @@ if export:
     for strip in spine_strip_edges:
         nodes = []
         for u, v in strip:
-            x, y, z = network_spine.edge_midpoint(u, v)
+            x, y, z = network_spine.edge_midpoint((u, v))
             node = spine_center.add_node(x=x, y=y, z=z)
             nodes.append(node)
         for u, v in pairwise(nodes):
@@ -375,9 +374,9 @@ if export:
 if view:
 
     viewer = Viewer(width=1600, height=900, show_grid=False)
-    viewer.view.color = (0.1, 0.1, 0.1, 1)  # change background to black
+    viewer.config.renderer.backgroundcolor = Color(0.1, 0.1, 0.1)  # change background to black
 
-    viewer.add(network_spine0, as_wireframe=True, show_points=False)
-    viewer.add(network_spine, edgecolor="force", edgewidth=(0.01, 0.03))
+    viewer.add(network_spine0.copy(cls=Network), show_points=False, edgecolor=Color.grey())
+    viewer.add(network_spine, edgecolor="fd", edgewidth=(0.01, 0.03))
 
     viewer.show()

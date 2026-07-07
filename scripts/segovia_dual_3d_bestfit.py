@@ -4,6 +4,7 @@ import os
 import numpy as np
 
 # compas
+from compas.colors import Color
 from compas.datastructures import Mesh
 
 # jax fdm
@@ -217,7 +218,7 @@ network.print_stats()
 if view:
     viewer = Viewer(width=1600, height=900, show_grid=False)
 
-    # viewer.view.color = (0.1, 0.1, 0.1, 1)  # change background to black
+    viewer.config.renderer.backgroundcolor = Color(0.1, 0.1, 0.1)  # change background to black
 
     # best-fit network
     viewer.add(network,
@@ -227,17 +228,16 @@ if view:
                loadscale=1.0)
 
     # target network
-    # viewer.add(network0,
-    #            as_wireframe=True,
+    # viewer.add(network0.copy(cls=Network),
     #            show_points=False,
     #            linewidth=1.0,
-    #            color=Color.grey().darkened())
+    #            edgecolor=Color.grey().darkened())
 
     # # draw lines between best-fit and target networks
     # for node in network.nodes():
     #     pt = network.node_coordinates(node)
     #     line = Line(pt, network0.node_coordinates(node))
-    #     viewer.add(line, color=Color.grey())
+    #     viewer.add(line, linecolor=Color.grey())
 
     # show le crème
     viewer.show()

@@ -4,10 +4,9 @@ from math import fabs
 from math import pi
 from math import radians
 
+from compas.colors import Color
 from compas.datastructures import Mesh
 from compas.datastructures import Network
-from compas.datastructures import mesh_weld
-from compas.datastructures import network_find_cycles
 from compas.geometry import Line
 from compas.geometry import add_vectors
 from compas.geometry import cross_vectors
@@ -15,7 +14,7 @@ from compas.geometry import dot_vectors
 from compas.geometry import normalize_vector
 from compas.geometry import rotate_points
 from compas.geometry import scale_vector
-from compas.utilities import pairwise
+from compas.itertools import pairwise
 from compas_quad.coloring import quad_mesh_polyedge_2_coloring
 from compas_quad.datastructures import QuadMesh
 from jax_fdm.datastructures import FDNetwork
@@ -157,7 +156,7 @@ for vertices in mesh.vertices_on_boundaries():
     if len(vertices) == 7:
         mesh.add_face(vertices[:-1])
 
-mesh = mesh_weld(mesh)
+mesh.weld()
 mesh.collect_polyedges()
 
 # ==========================================================================
@@ -166,7 +165,7 @@ mesh.collect_polyedges()
 
 bdrypkey2length = {}
 for pkey, polyedge in mesh.polyedges(data=True):
-    if mesh.is_edge_on_boundary(polyedge[0], polyedge[1]):
+    if mesh.is_edge_on_boundary((polyedge[0], polyedge[1])):
         bdrypkey2length[pkey] = mesh.polyedge_length(polyedge)
 avrg_length = sum(bdrypkey2length.values()) / len(bdrypkey2length)
 supported_pkeys = set([pkey for pkey, length in bdrypkey2length.items() if length < avrg_length])
@@ -258,7 +257,7 @@ for strip in profile_strips:
     profile_polyedges_from_strips.append(polyedges)
 
     test_edge = polyedges[0][:2]
-    vr = normalize_vector(mesh.edge_vector(*test_edge))
+    vr = normalize_vector(mesh.edge_vector(test_edge))
     dot = dot_vectors(vr, [1., 0., 0.])
     if fabs(1.0 - dot) < 0.1:
         profile_span_short_polyedges.extend(polyedges)
@@ -367,7 +366,7 @@ for step in range(1, max_step_sequential + 1):
 
     # TODO: update loads
     if update_loads:
-        cycles = network_find_cycles(network)
+        cycles = network.find_cycles()
         vertices = {vkey: network.node_coordinates(vkey) for vkey in network.nodes()}
         _mesh = Mesh.from_vertices_and_faces(vertices, cycles)
         _mesh.delete_face(0)
@@ -405,9 +404,9 @@ for step in range(1, max_step_sequential + 1):
 
             # correct edge orientation
             u, v = edge
-            if not network0.has_edge(u, v):
+            if not network0.has_edge((u, v)):
                 u, v = v, u
-            if network.has_edge(u, v):
+            if network.has_edge((u, v)):
                 continue
             # add edge
             edge = (u, v)
@@ -501,15 +500,15 @@ for step in range(1, max_step_sequential + 1):
 
             u, v = edge
             factor = 1.0
-            if not network.has_edge(u, v):
+            if not network.has_edge((u, v)):
                 u, v = v, u
                 factor = -1.0
 
-            assert network.has_edge(u, v), f"Edge {edge} at step {edge_step} not found"
+            assert network.has_edge((u, v)), f"Edge {edge} at step {edge_step} not found"
 
             edge = (u, v)
 
-            vector0 = mesh.edge_vector(u, v)
+            vector0 = mesh.edge_vector((u, v))
             ortho = cross_vectors(vector0, [0.0, 0.0, 1.0])
             vector = rotate_points([vector0], angle * factor, axis=ortho, origin=[0.0, 0.0, 0.0])[0]
 
@@ -542,7 +541,7 @@ for step in range(1, max_step_sequential + 1):
                     continue
 
             u, v = edge
-            if not network.has_edge(u, v):
+            if not network.has_edge((u, v)):
                 u, v = v, u
             _edges.append((u, v))
 
@@ -568,7 +567,7 @@ for step in range(1, max_step_sequential + 1):
                         continue
 
                 u, v = edge
-                if not network.has_edge(u, v):
+                if not network.has_edge((u, v)):
                     u, v = v, u
                 _edges.append((u, v))
 
@@ -598,10 +597,10 @@ for step in range(1, max_step_sequential + 1):
             for u, v in strip:
                 if u in hexagon or v in hexagon:
                     continue
-                if not network.has_edge(u, v):
+                if not network.has_edge((u, v)):
                     u, v = v, u
                 edge = (u, v)
-                vector = network_spine.edge_vector(u, v)
+                vector = network_spine.edge_vector((u, v))
                 goal = EdgeDirectionGoal(edge, vector, weight_node_spine_notorsion_goal)
                 goals_nodes_spine_notorsion.append(goal)
 
@@ -650,7 +649,7 @@ for step in range(1, max_step_sequential + 1):
         _network.to_json(filepath)
 
         # create mesh from last network
-        faces = network_find_cycles(_network)
+        faces = _network.find_cycles()
         vertices = {vkey: _network.node_coordinates(vkey) for vkey in _network.nodes()}
         _mesh = Mesh.from_vertices_and_faces(vertices, faces)
         _mesh.delete_face(0)
@@ -679,7 +678,7 @@ for step in range(1, max_step_sequential + 1):
 # ==========================================================================
 
 # create mesh from last network
-cycles = network_find_cycles(network)
+cycles = network.find_cycles()
 vertices = {vkey: network.node_coordinates(vkey) for vkey in network.nodes()}
 mesh = Mesh.from_vertices_and_faces(vertices, cycles)
 mesh.delete_face(0)
@@ -769,7 +768,7 @@ if export:
     for strip in spine_strip_edges:
         nodes = []
         for u, v in strip:
-            x, y, z = network.edge_midpoint(u, v)
+            x, y, z = network.edge_midpoint((u, v))
             node = spine_center.add_node(x=x, y=y, z=z)
             nodes.append(node)
         for u, v in pairwise(nodes):
@@ -788,12 +787,12 @@ if view:
 
     viewer = Viewer(width=1600, height=900, show_grid=False)
 
-    viewer.view.color = (0.1, 0.1, 0.1, 1)  # change background to black
+    viewer.config.renderer.backgroundcolor = Color(0.1, 0.1, 0.1)  # change background to black
 
-    viewer.add(network, edgecolor="force", show_loads=False, show_reactions=True, edgewidth=(0.01, 0.03))
+    viewer.add(network, edgecolor="fd", show_loads=False, show_reactions=True, edgewidth=(0.01, 0.03))
+
     viewer.add(mesh, show_points=False, show_lines=False, opacity=0.5)
-
-    viewer.add(network_spine, as_wireframe=True, show_points=False)
-    viewer.add(network_base, as_wireframe=True, show_points=False)
+    viewer.add(network_spine.copy(cls=Network), show_points=False, edgecolor=Color.grey())
+    viewer.add(network_base.copy(cls=Network), show_points=False, edgecolor=Color.grey())
 
     viewer.show()

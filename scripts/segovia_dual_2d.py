@@ -1,10 +1,10 @@
 import os
 
+from compas.colors import Color
 from compas.colors import ColorMap
-from compas.datastructures import mesh_weld
 from compas.geometry import Line
 from compas.geometry import cross_vectors
-from compas.utilities import pairwise
+from compas.itertools import pairwise
 from compas_quad.coloring import quad_mesh_polyedge_2_coloring
 from compas_quad.datastructures import CoarseQuadMesh
 from jax_fdm.equilibrium import constrained_fdm
@@ -126,7 +126,7 @@ for vertices in mesh.vertices_on_boundaries():
     if len(vertices) == 7:
         mesh.add_face(vertices[:-1])
 
-mesh = mesh_weld(mesh)
+mesh.weld()
 mesh.collect_polyedges()
 
 # ==========================================================================
@@ -135,7 +135,7 @@ mesh.collect_polyedges()
 
 bdrypkey2length = {}
 for pkey, polyedge in mesh.polyedges(data=True):
-    if mesh.is_edge_on_boundary(polyedge[0], polyedge[1]):
+    if mesh.is_edge_on_boundary((polyedge[0], polyedge[1])):
         bdrypkey2length[pkey] = mesh.polyedge_length(polyedge)
 avrg_length = sum(bdrypkey2length.values()) / len(bdrypkey2length)
 supported_pkeys = set([pkey for pkey, length in bdrypkey2length.items() if length < avrg_length])
@@ -282,7 +282,7 @@ if optimize:
     goals_spine_planarity = []
     if add_spine_planarity_goal:
         for polyedge in spine_polyedges:
-            vector = mesh.edge_vector(polyedge[0], polyedge[1])
+            vector = mesh.edge_vector((polyedge[0], polyedge[1]))
             origin = mesh.vertex_coordinates(polyedge[0])
             normal = cross_vectors(vector, [0.0, 0.0, 1.0])
             plane = (origin, normal)
@@ -295,7 +295,7 @@ if optimize:
     goals_profile_planarity = []
     if add_profile_planarity_goal:
         for polyedge in profile_polyedges:
-            vector = mesh.edge_vector(polyedge[0], polyedge[1])
+            vector = mesh.edge_vector((polyedge[0], polyedge[1]))
             origin = mesh.vertex_coordinates(polyedge[0])
             normal = cross_vectors(vector, [0.0, 0.0, 1.0])
             plane = (origin, normal)
@@ -314,7 +314,7 @@ if optimize:
                 # if i == 0:
                 #     factor = 2.0
 
-                if not network.has_edge(u, v):
+                if not network.has_edge((u, v)):
                     u, v = v, u
                 edge = (u, v)
                 goal = EdgeLengthGoal(edge, target=target_edge_length * factor, weight=weight_edge_length_profile_goal)
@@ -332,7 +332,7 @@ if optimize:
                 continue
             edges = []
             for u, v in pairwise(polyedge):
-                if not network.has_edge(u, v):
+                if not network.has_edge((u, v)):
                     u, v = v, u
                 edges.append((u, v))
             goal = EdgesLengthEqualGoal(edges, weight=weight_edge_length_equal_polyedges_goal)
@@ -355,10 +355,10 @@ if optimize:
         for u, v in edges0 + edges1:
             if (u, v) in profile_edges or (v, u) in profile_edges:
                 continue
-            if not network.has_edge(u, v):
+            if not network.has_edge((u, v)):
                 u, v = v, u
             edge = (u, v)
-            length = mesh.edge_length(*edge) * length_factor
+            length = mesh.edge_length(edge) * length_factor
             goal = EdgeLengthGoal(edge, length)#  weight_edge_length_goal)
             goals_length.append(goal)
 
@@ -414,9 +414,9 @@ if optimize:
 if view:
     viewer = Viewer(width=1600, height=900, show_grid=False)
 
-    viewer.view.color = (0.1, 0.1, 0.1, 1)  # change background to black
+    viewer.config.renderer.backgroundcolor = Color(0.1, 0.1, 0.1)  # change background to black
 
-    # viewer.add(network0, as_wireframe=True, show_points=False)
+    # viewer.add(network0.copy(cls=Network), show_points=False, edgecolor=Color.grey())
 
     # profile lines
     # for line in profile_lines:
@@ -428,13 +428,13 @@ if view:
 
     # viewer.add(mesh)
 
-    # viewer.add(eqnetwork, as_wireframe=True)
+    # viewer.add(eqnetwork.copy(cls=Network), edgecolor=Color.grey())
 
-    # viewer.add(cnetwork1, as_wireframe=True, show_points=False)
+    # viewer.add(cnetwork1.copy(cls=Network), show_points=False, edgecolor=Color.grey())
 
     # for polyedge in spine_polyedges:
     #     for i, edge in enumerate(pairwise(polyedge)):
-    #         line = Line(*mesh.edge_coordinates(*edge))
+    #         line = Line(*mesh.edge_coordinates(edge))
     #         viewer.add(line, linewidth=4.)
 
     mins = 1
@@ -443,12 +443,12 @@ if view:
     for i in range(mins, maxs):
         edges = step2edges[i]
         for edge in edges:
-            line = Line(*network.edge_coordinates(*edge))
+            line = Line(*network.edge_coordinates(edge))
             # viewer.add(line, linecolor=cmap(i, minval=mins, maxval=maxs), linewidth=2.)
 
     #     for strip in profile_strips[i]:
     #         for edge in strip:
-    #             line = Line(*network.edge_coordinates(*edge))
+    #             line = Line(*network.edge_coordinates(edge))
     #             viewer.add(line, linecolor=cmap(i, maxval=maxs), linewidth=5.)
 
     #         for polyedge in zip(*strip):
@@ -462,27 +462,27 @@ if view:
         for edge in pairwise(mesh.polyedge_vertices(pkey)):
             if edge in spine_strip_edges_flat:
                 continue
-            viewer.add(Line(*mesh.edge_coordinates(*edge)), linecolor=(1.0, 0.5, 0.5), linewidth=2.)
+            viewer.add(Line(*mesh.edge_coordinates(edge)), linecolor=(1.0, 0.5, 0.5), linewidth=2.)
     # spine strips
     for strip in spine_strip_edges:
         for edge in strip:
-            viewer.add(Line(*mesh.edge_coordinates(*edge)), linecolor=(1.0, 0.0, 1.0), linewidth=2.)
+            viewer.add(Line(*mesh.edge_coordinates(edge)), linecolor=(1.0, 0.0, 1.0), linewidth=2.)
 
     # polyedges
     for polyedge in profile_polyedges:
         for edge in pairwise(polyedge):
             x = edge2step[tuple(sorted(edge))] / max_step
-            viewer.add(Line(*mesh.edge_coordinates(*edge)), linecolor=(0.0, 0.2 + 0.8 * x, 0.2 + 0.8 * x), linewidth=2.0)
+            viewer.add(Line(*mesh.edge_coordinates(edge)), linecolor=(0.0, 0.2 + 0.8 * x, 0.2 + 0.8 * x), linewidth=2.0)
 
     # edges 0
     for edge in edges0:
         x = edge2step[tuple(sorted(edge))] / max_step
-        viewer.add(Line(*mesh.edge_coordinates(*edge)), linecolor=(0.5 * x, 0.5 * x, 0.5 * x), linewidth=2.)
+        viewer.add(Line(*mesh.edge_coordinates(edge)), linecolor=(0.5 * x, 0.5 * x, 0.5 * x), linewidth=2.)
 
     # edges 1
     for edge in edges1:
         x = edge2step[tuple(sorted(edge))] / max_step
         linecolor = (0.8 * x, 1.0, 0.8 * x)
-        viewer.add(Line(*mesh.edge_coordinates(*edge)), linecolor=linecolor, linewidth=2.)
+        viewer.add(Line(*mesh.edge_coordinates(edge)), linecolor=linecolor, linewidth=2.)
 
     viewer.show()
