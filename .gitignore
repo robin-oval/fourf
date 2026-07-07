@@ -123,3 +123,6 @@ data/*.json
 
 *.pdf
 *.ai
+
+
+data/_compas1_backup/
