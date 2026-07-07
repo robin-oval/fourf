@@ -2,11 +2,13 @@ from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
 
-from compas_view2.app import App
+from compas_viewer import Viewer
+
+from compas.colors import Color
 
 from compas.geometry import Line
 
-from compas.utilities import pairwise
+from compas.itertools import pairwise
 
 
 __all__ = []
@@ -14,7 +16,7 @@ __all__ = []
 
 def view_f4(quadmesh, network, pkey2type, pkey2step):
 
-    viewer = App(width=1600, height=900, show_grid=False)
+    viewer = Viewer()
 
     max_step = max([step for step in pkey2step.values() if step is not None])
 
@@ -37,10 +39,10 @@ def view_f4(quadmesh, network, pkey2type, pkey2step):
             edge2color[(u, v)] = color
 
     for edge, color in edge2color.items():
-        viewer.add(Line(*quadmesh.edge_coordinates(*edge)), linecolor=color)
+        viewer.scene.add(Line(*quadmesh.edge_coordinates(edge)), linecolor=Color(*color))
     
     for edge in network.edges():
-        viewer.add(Line(*network.edge_coordinates(*edge)))
+        viewer.scene.add(Line(*network.edge_coordinates(edge)))
 
     # viewer.add(quadmesh)
     # viewer.add(network)

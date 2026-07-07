@@ -6,7 +6,7 @@ from math import cos, sin
 
 from compas_quad.datastructures import CoarseQuadMesh
 
-from compas.geometry import midpoint_point_point, circle_from_points, add_vectors, subtract_vectors, scale_vector
+from compas.geometry import midpoint_point_point, Circle, add_vectors, subtract_vectors, scale_vector
 
 
 __all__ = []
@@ -25,7 +25,7 @@ def threefold_vault(radius, support_angular_positions, support_angular_width, of
     for i in range(k):
         vertices.insert(2 * i + 1, midpoint_point_point(corners[i], corners[(i + 1) % k]))
 
-    g, _, _ = circle_from_points(vertices[3], vertices[7], vertices[11])
+    g = list(Circle.from_points([vertices[3], vertices[7], vertices[11]]).center)
     vertices[-1] = g
 
     n = len(vertices)

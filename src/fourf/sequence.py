@@ -3,7 +3,7 @@
 from __future__ import division
 from __future__ import print_function
 
-from compas.topology import adjacency_from_edges, dijkstra_distances
+from compas.topology import vertex_adjacency_from_edges, dijkstra_distances
 
 
 __all__ = []
@@ -39,7 +39,7 @@ def quadmesh_polyedge_assembly_sequence(quadmesh, pkey2type):
     pkey_adjacency_edges = set([tuple(pkey if not pkey2type[pkey] == 'spine' else -1 for pkey in pkeys) for pkeys in pkey_adjacency_edges])
     pkey_adjacency_edges = set([(min(pkeys), max(pkeys)) for pkeys in pkey_adjacency_edges if pkeys[0] != pkeys[1]])
 
-    adjacency = adjacency_from_edges(pkey_adjacency_edges)
+    adjacency = vertex_adjacency_from_edges(pkey_adjacency_edges)
     weights = {edge: 1.0 for edge in pkey_adjacency_edges}
     weights.update({tuple(reversed(edge)): 1.0 for edge in pkey_adjacency_edges})
     target = -1

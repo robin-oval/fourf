@@ -2,7 +2,7 @@ from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
 
-from compas.utilities import pairwise
+from compas.itertools import pairwise
 
 __all__ = []
 
@@ -10,8 +10,8 @@ __all__ = []
 def support_shortest_boundary_polyedges(quadmesh):
     bdrypkey2length = {}
     for pkey, polyedge in quadmesh.polyedges(data=True):
-        if quadmesh.is_edge_on_boundary(polyedge[0], polyedge[1]):
-            bdrypkey2length[pkey] = sum([quadmesh.edge_length(u, v) for u, v in pairwise(polyedge)])
+        if quadmesh.is_edge_on_boundary((polyedge[0], polyedge[1])):
+            bdrypkey2length[pkey] = sum([quadmesh.edge_length((u, v)) for u, v in pairwise(polyedge)])
     avrg_length = sum(bdrypkey2length.values()) / len(bdrypkey2length)
     return [pkey for pkey, length in bdrypkey2length.items() if length < avrg_length]
 
@@ -27,7 +27,7 @@ def polyedge_types(quadmesh, supported_pkeys, dual=False):
 
     # spine
     for pkey, polyedge in quadmesh.polyedges(data=True):
-        if not quadmesh.is_edge_on_boundary(*polyedge[:2]):
+        if not quadmesh.is_edge_on_boundary(polyedge[:2]):
             start, end = polyedge[0], polyedge[-1]
             if not dual:
                 cdt0 = start in supports and quadmesh.is_vertex_singular(end)
@@ -35,7 +35,7 @@ def polyedge_types(quadmesh, supported_pkeys, dual=False):
                 cdt = cdt0 or cdt1
             else:
                 cdt0 = start in supports and end in supports
-                cdt1 = any([len(quadmesh.face_vertices(fkey)) != 4 for edge in pairwise(polyedge) for fkey in quadmesh.edge_faces(*edge) if fkey is not None])
+                cdt1 = any([len(quadmesh.face_vertices(fkey)) != 4 for edge in pairwise(polyedge) for fkey in quadmesh.edge_faces(edge) if fkey is not None])
                 cdt = cdt0 and cdt1
             if cdt:
                 pkey2type[pkey] = 'spine'
