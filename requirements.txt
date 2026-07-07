@@ -1,0 +1,4 @@
+compas>=2
+compas_quad
+compas_viewer
+jax_fdm
