@@ -59,7 +59,7 @@ print(f"Area load: {PZ:.2f} [kN/m2] (Brick hollow:  {BRICK_HOLLOW_PZ:.2f} [kN/m2
 SPINE_HEIGHT = 2.30  # [m]
 
 # optimization
-opt = SLSQP  # optimization solver
+OPTIMIZER = SLSQP  # optimization solver
 QMIN, QMAX = -10.0, 0.0  # bounds on force densities [kN/m]
 MAXITER = 5000  # maximum number of iterations
 TOL = 1e-6  # optimization tolerance
@@ -73,7 +73,7 @@ EXPORT = False
 # ==========================================================================
 
 network = FDNetwork.from_json(os.path.join(DATA, "tripod_network_dual_2d.json"))
-mesh = QuadMesh.from_json(os.path.abspath(os.path.join(DATA, "tripod_mesh_dual_2d.json")))
+mesh = QuadMesh.from_json(os.path.join(DATA, "tripod_mesh_dual_2d.json"))
 
 # ==========================================================================
 # Modify dual mesh
@@ -314,7 +314,7 @@ loss = Loss(SquaredError(goals))
 
 network_spine0 = network_spine.copy()
 network_spine = constrained_fdm(network_spine,
-                                optimizer=opt(),
+                                optimizer=OPTIMIZER(),
                                 loss=loss,
                                 parameters=parameters,
                                 maxiter=MAXITER,
@@ -363,7 +363,7 @@ if EXPORT:
         for u, v in pairwise(nodes):
             spine_center.add_edge(u, v)
 
-    filepath = os.path.join(DATA, f"tripod_network_dual_spine_center_3d.json")
+    filepath = os.path.join(DATA, "tripod_network_dual_spine_center_3d.json")
     spine_center.to_json(filepath)
     print("\nExported JSON files!")
 

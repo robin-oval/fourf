@@ -42,7 +42,7 @@ DEAD_LOAD = 1.0  # dead load [kN/m2]
 PZ = 0.0
 Q0 = -1.0  # initial force densities [kN/m]
 
-opt = LBFGSB  # optimization solver
+OPTIMIZER = LBFGSB  # optimization solver
 QMIN, QMAX = None, -1e-1  # bound on force densities [kN/m]
 MAXITER = 5000  # maximum number of iterations
 TOL = 1e-6  # optimization tolerance
@@ -90,7 +90,7 @@ EXPORT = False
 # Import dual mesh
 # ==========================================================================
 
-filepath = os.path.abspath(os.path.join(DATA, "tripod_dual_2d_subd_mesh.json"))
+filepath = os.path.join(DATA, "tripod_dual_2d_subd_mesh.json")
 mesh = CoarseQuadMesh.from_json(filepath)
 
 # ==========================================================================
@@ -276,7 +276,7 @@ if OPTIMIZE:
             point = network.node_coordinates(node)
             goal = NodePointGoal(node, target=point, weight=WEIGHT_NODE_SPINE_XYZ_GOAL)
             goals_spine_xyz.append(goal)
-        print('{} SpineNodesPointGoal'.format(len(goals_spine_xyz)))
+        print(f'{len(goals_spine_xyz)} SpineNodesPointGoal')
 
     # spine planarity
     goals_spine_planarity = []
@@ -289,7 +289,7 @@ if OPTIMIZE:
             for node in polyedge[1:]:
                 goal = NodePlaneGoal(node, plane, WEIGHT_SPINE_PLANARITY_GOAL)
                 goals_spine_planarity.append(goal)
-        print('{} SpinePlanarityGoal'.format(len(goals_spine_planarity)))
+        print(f'{len(goals_spine_planarity)} SpinePlanarityGoal')
 
     # profile planarity
     goals_profile_planarity = []
@@ -302,7 +302,7 @@ if OPTIMIZE:
             for node in polyedge[1:]:
                 goal = NodePlaneGoal(node, plane, WEIGHT_PROFILE_PLANARITY_GOAL)
                 goals_profile_planarity.append(goal)
-        print('{} ProfilePlanarityGoal'.format(len(goals_spine_planarity)))
+        print(f'{len(goals_spine_planarity)} ProfilePlanarityGoal')
 
     # length of profile curves edges
     goals_length_profile = []
@@ -321,7 +321,7 @@ if OPTIMIZE:
 
                 goals_length_profile.append(goal)
 
-        print('{} EdgeProfileLengthGoal'.format(len(goals_length_profile)))
+        print(f'{len(goals_length_profile)} EdgeProfileLengthGoal')
 
     # edge equalize length goals to polyedges parallel to spine
     goals_length_equal_polyedges = []
@@ -337,7 +337,7 @@ if OPTIMIZE:
                 edges.append((u, v))
             goal = EdgesLengthEqualGoal(edges, weight=WEIGHT_EDGE_LENGTH_EQUAL_POLYEDGES_GOAL)
             goals_length_equal_polyedges.append(goal)
-        print('{} EdgePolyedgesEqualLengthGoal'.format(len(goals_length_equal_polyedges)))
+        print(f'{len(goals_length_equal_polyedges)} EdgePolyedgesEqualLengthGoal')
 
     goals_length_equal_strips = []
     if ADD_EDGE_LENGTH_EQUAL_STRIPS_GOAL:
@@ -348,7 +348,7 @@ if OPTIMIZE:
             goal = EdgesLengthEqualGoal(edges, weight=WEIGHT_EDGE_LENGTH_EQUAL_STRIPS_GOAL)
             goals_length_equal_strips.append(goal)
 
-        print('{} EdgeStripsEqualLengthGoal'.format(len(goals_length_equal_strips)))
+        print(f'{len(goals_length_equal_strips)} EdgeStripsEqualLengthGoal')
 
     goals_length = []
     if ADD_EDGE_LENGTH_GOAL:
@@ -362,7 +362,7 @@ if OPTIMIZE:
             goal = EdgeLengthGoal(edge, length)#  weight_edge_length_goal)
             goals_length.append(goal)
 
-        print('{} EdgeReducedLengthGoal'.format(len(goals_length)))
+        print(f'{len(goals_length)} EdgeReducedLengthGoal')
 
 # ==========================================================================
 # Loss function
@@ -383,7 +383,7 @@ if OPTIMIZE:
 # ==========================================================================
 
     network = constrained_fdm(network,
-                              optimizer=opt(),
+                              optimizer=OPTIMIZER(),
                               parameters=parameters,
                               loss=loss,
                               maxiter=MAXITER,

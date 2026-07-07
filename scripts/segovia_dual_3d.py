@@ -86,7 +86,7 @@ L_START, L_END, L_EXP = radians(45), radians(15), 1.0  # long spans, angle bound
 S_START, S_END, S_EXP = radians(30), radians(15), 1.0  # short spans, angle bounds and variation exponent [-]
 
 # constrained form-finding
-opt = LBFGSB  # optimization solver
+OPTIMIZER = LBFGSB  # optimization solver
 QMIN, QMAX = -15.0, -1e-1  # bounds on force densities [kN/m]
 MAXITER = 20000  # maximum number of iterations
 TOL = 1e-9  # 1e-9  optimization tolerance
@@ -132,7 +132,7 @@ WEIGHT_NODE_SPINE_NOTORSION_GOAL = 1.0
 # ==========================================================================
 
 network = FDNetwork.from_json(os.path.join(DATA, "tripod_network_dual_2d.json"))
-mesh = QuadMesh.from_json(os.path.abspath(os.path.join(DATA, "tripod_mesh_dual_2d.json")))
+mesh = QuadMesh.from_json(os.path.join(DATA, "tripod_mesh_dual_2d.json"))
 network_spine = FDNetwork.from_json(os.path.join(DATA, "tripod_network_dual_spine_3d.json"))
 
 # ==========================================================================
@@ -743,7 +743,7 @@ if BESTFIT_LAST:
 
     print("\nBest fitting last surface with updated loads")
     network = constrained_fdm(network,
-                              optimizer=opt(),
+                              optimizer=OPTIMIZER(),
                               loss=loss,
                               parameters=parameters,
                               maxiter=MAXITER,

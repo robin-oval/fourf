@@ -8,7 +8,6 @@ import numpy as np
 # compas
 from compas.colors import Color
 from compas.datastructures import Network
-from compas.geometry import Line
 from compas.geometry import add_vectors
 from compas.geometry import dot_vectors
 from compas.geometry import normalize_vector
@@ -86,8 +85,8 @@ MAX_STEP_SEQUENTIAL_SHORT = 3  # 3
 
 # optimization
 QMIN, QMAX = -20.0, -1e-8  # min and max force densities
-optimizer = LBFGSB   # the optimization algorithm
-error_fn = SquaredError  # error term in the loss function
+OPTIMIZER = LBFGSB   # the optimization algorithm
+ERROR_FN = SquaredError  # error term in the loss function
 MAXITER = 10000  # optimizer maximum iterations
 TOL = 1e-8  # optimizer tolerance
 
@@ -107,10 +106,10 @@ ALPHA_REG = 0.0  # regularizer
 # Import target mesh
 # ==========================================================================
 
-FILE_IN = os.path.abspath(os.path.join(DATA, "tripod_mesh_dual_3d.json"))
+FILE_IN = os.path.join(DATA, "tripod_mesh_dual_3d.json")
 mesh = QuadMesh.from_json(FILE_IN)
 
-FILE_IN = os.path.abspath(os.path.join(DATA, "tripod_network_dual_3d.json"))
+FILE_IN = os.path.join(DATA, "tripod_network_dual_3d.json")
 network = FDNetwork.from_json(FILE_IN)
 
 # ==========================================================================
@@ -361,6 +360,14 @@ if DELETE_SUPPORTED_EDGES:
 network0 = network.copy()
 
 # ==========================================================================
+# Viewer (one instance reused across steps, cleared between shows)
+# ==========================================================================
+
+if VIEW:
+    viewer = Viewer(width=1600, height=900, show_grid=False)
+    viewer.config.renderer.backgroundcolor = Color(0.1, 0.1, 0.1)  # change background to dark gray
+
+# ==========================================================================
 # Sequential constrained form-finding
 # ==========================================================================
 
@@ -433,8 +440,8 @@ for step in range(START_STEP, MAX_STEP_SEQUENTIAL + 1):
 # Combine error functions and regularizer into custom loss function
 # ==========================================================================
 
-    loss = Loss(error_fn(goals_xyz, ALPHA_XYZ),
-                error_fn(goals_length, ALPHA_LENGTH),
+    loss = Loss(ERROR_FN(goals_xyz, ALPHA_XYZ),
+                ERROR_FN(goals_length, ALPHA_LENGTH),
                 L2Regularizer(ALPHA_REG))
 
 # ==========================================================================
@@ -442,7 +449,7 @@ for step in range(START_STEP, MAX_STEP_SEQUENTIAL + 1):
 # ==========================================================================
 
     network = constrained_fdm(network,
-                              optimizer=optimizer(),
+                              optimizer=OPTIMIZER(),
                               loss=loss,
                               parameters=parameters,
                               maxiter=MAXITER,
@@ -480,10 +487,10 @@ for step in range(START_STEP, MAX_STEP_SEQUENTIAL + 1):
 # ==========================================================================
 
     if EXPORT:
-        filename = f"tripod_network_dual_bestfit_3d_step_{step}.json"
+        FILENAME = f"tripod_network_dual_bestfit_3d_step_{step}.json"
         if ADD_BRACING:
-            filename = f"tripod_network_dual_bestfit_braced_3d_step_{step}.json"
-        filepath = os.path.join(DATA, filename)
+            FILENAME = f"tripod_network_dual_bestfit_braced_3d_step_{step}.json"
+        filepath = os.path.join(DATA, FILENAME)
         network.to_json(filepath)
         print(f"\nExported network JSON file to {filepath}!")
 
@@ -493,17 +500,15 @@ for step in range(START_STEP, MAX_STEP_SEQUENTIAL + 1):
 
     if VIEW:
         print("\nViewing")
-        viewer = Viewer(width=1600, height=900, show_grid=False)
+        viewer.clear()
 
-        viewer.config.renderer.backgroundcolor = Color(0.1, 0.1, 0.1)  # change background to dark gray
-
-        # best-fit network
-        # viewer.add(network,
-        #            edgewidth=(0.001, 0.05),
-        #            edgecolor="fd",
-        #            loadscale=2.0,
-        #            show_reactions=False,
-        #            show_loads=False)
+        # matching network
+        viewer.add(network,
+                   edgewidth=(0.001, 0.05),
+                   edgecolor="fd",
+                   loadscale=2.0,
+                   show_reactions=False,
+                   show_loads=False)
 
         # target network
         viewer.add(network0.copy(cls=Network),
@@ -511,13 +516,5 @@ for step in range(START_STEP, MAX_STEP_SEQUENTIAL + 1):
                    linewidth=1.0,
                    edgecolor=Color.white().darkened())
 
-        # draw lines between best-fit and target networks
-        for node in network.nodes():
-            pt = network.node_coordinates(node)
-            line = Line(pt, network0.node_coordinates(node))
-            viewer.add(line, linecolor=Color.grey())
-
         # show le crème
         viewer.show()
-
-        del viewer

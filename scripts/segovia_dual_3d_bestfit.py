@@ -56,8 +56,8 @@ ZTOL = 0.2
 
 # optimization
 QMIN, QMAX = -20.0, -0.0  # min and max force densities
-optimizer = LBFGSB   # the optimization algorithm
-error = SquaredError
+OPTIMIZER = LBFGSB   # the optimization algorithm
+ERROR_FN = SquaredError
 MAXITER = 10000  # optimizer maximum iterations
 TOL = 1e-6  # optimizer tolerance
 
@@ -69,10 +69,10 @@ W_Z = 1.0
 # Import target mesh
 # ==========================================================================
 
-FILE_IN = os.path.abspath(os.path.join(DATA, "tripod_mesh_dual_3d.json"))
+FILE_IN = os.path.join(DATA, "tripod_mesh_dual_3d.json")
 mesh = Mesh.from_json(FILE_IN)
 
-FILE_IN = os.path.abspath(os.path.join(DATA, "tripod_network_dual_3d.json"))
+FILE_IN = os.path.join(DATA, "tripod_network_dual_3d.json")
 network = FDNetwork.from_json(FILE_IN)
 
 # ==========================================================================
@@ -145,8 +145,8 @@ for node in network.nodes_free():
 # Combine error functions and regularizer into custom loss function
 # ==========================================================================
 
-error = error(goals, alpha=1.0)
-loss = Loss(error)
+ERROR = ERROR_FN(goals, alpha=1.0)
+loss = Loss(ERROR)
 
 # ==========================================================================
 # Form-find network
@@ -159,7 +159,7 @@ network0 = network.copy()
 # ==========================================================================
 
 network = constrained_fdm(network,
-                          optimizer=optimizer(),
+                          optimizer=OPTIMIZER(),
                           loss=loss,
                           parameters=parameters,
                           maxiter=MAXITER,
@@ -232,12 +232,6 @@ if VIEW:
     #            show_points=False,
     #            linewidth=1.0,
     #            edgecolor=Color.grey().darkened())
-
-    # # draw lines between best-fit and target networks
-    # for node in network.nodes():
-    #     pt = network.node_coordinates(node)
-    #     line = Line(pt, network0.node_coordinates(node))
-    #     viewer.add(line, linecolor=Color.grey())
 
     # show le crème
     viewer.show()

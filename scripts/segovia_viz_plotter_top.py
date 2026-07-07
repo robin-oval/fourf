@@ -25,11 +25,11 @@ MAX_STEP_SEQUENTIAL_SHORT = 3
 MIN_STEP = -1
 MAX_STEP = 5
 
-# FILE_IN = os.path.abspath(os.path.join(DATA, "tripod_network_dual_spine_3d.json"))
-FILE_IN = os.path.abspath(os.path.join(DATA, "tripod_network_dual_3d_full_step_5.json"))
+# FILE_IN = os.path.join(DATA, "tripod_network_dual_spine_3d.json")
+FILE_IN = os.path.join(DATA, "tripod_network_dual_3d_full_step_5.json")
 network = FDNetwork.from_json(FILE_IN)
 
-FILE_IN = os.path.abspath(os.path.join(DATA, "tripod_network_dual_3d.json"))
+FILE_IN = os.path.join(DATA, "tripod_network_dual_3d.json")
 network_final = FDNetwork.from_json(FILE_IN)
 
 # ==========================================================================
